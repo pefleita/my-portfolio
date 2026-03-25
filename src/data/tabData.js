@@ -30,8 +30,8 @@ import {
   BsQuote,
   BsInfoCircle,
 } from "react-icons/bs";
-import { GiAchievement } from "react-icons/gi";
-import { MdRecommend, MdVerified } from "react-icons/md";
+import { GiAchievement, GiTeacher } from "react-icons/gi";
+import { MdOutlineRecommend } from "react-icons/md";
 
 const cardStyle = (isDarkMode) => `
   p-4 rounded-lg
@@ -420,18 +420,18 @@ const TabDataContent = () => {
                 {edu.teachingExperience && (
                   <div className="mt-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <GiAchievement
-                        className={`text-sm ${
-                          isDarkMode ? "text-gray-300" : "text-[#586e75]"
+                      <GiTeacher
+                        className={`text-xl ${
+                          isDarkMode ? "text-[#58a6ff]" : "text-[#2075c7]"
                         }`}
                       />
-                      <h4
-                        className={`text-sm font-semibold
-                        ${isDarkMode ? "text-gray-300" : "text-[#586e75]"}`}
+                      <h3
+                        className={`text-lg font-bold
+                        ${isDarkMode ? "text-white" : "text-[#002b36]"}`}
                         id={`teaching-${index}`}
                       >
                         Teaching Experience
-                      </h4>
+                      </h3>
                     </div>
                     <div
                       className="grid grid-cols-1 gap-0.5 pl-6"
@@ -466,8 +466,12 @@ const TabDataContent = () => {
                                     <BsInfoCircle className="text-xs text-blue-500 opacity-60" />
                                   )}
                                   {exp.recommendation && (
-                                    <MdVerified
-                                      className="text-xs text-green-500"
+                                    <MdOutlineRecommend
+                                      className={`text-xs ${
+                                        isDarkMode
+                                          ? "text-[#58a6ff]"
+                                          : "text-[#0969da]"
+                                      }`}
                                       title="有教授推荐信"
                                     />
                                   )}
@@ -554,7 +558,7 @@ const TabDataContent = () => {
                                       }
                                     `}
                                     >
-                                      <MdRecommend className="text-lg" />
+                                      <MdOutlineRecommend className="text-lg" />
                                       Professor Recommendation
                                     </div>
                                     <div
