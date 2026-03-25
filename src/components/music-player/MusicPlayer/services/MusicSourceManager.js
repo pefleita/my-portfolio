@@ -37,4 +37,9 @@ export class MusicSourceManager {
   getCurrentSource() {
     return this.sources[this.currentSource];
   }
+
+  /** 当前音源名称，用于缓存键等 */
+  getCurrentSourceName() {
+    return this.currentSource;
+  }
 } 

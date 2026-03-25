@@ -91,7 +91,7 @@ const PlaylistView = ({
                 {Math.floor(track.duration / 1000 / 60)}:
                 {String(Math.floor((track.duration / 1000) % 60)).padStart(
                   2,
-                  "0"
+                  "0",
                 )}
               </div>
             )}

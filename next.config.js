@@ -90,7 +90,7 @@ const nextConfig = {
         "recaptcha.net",
       ],
     },
-    serverComponentsExternalPackages: [],
+    serverComponentsExternalPackages: ["NeteaseCloudMusicApi"],
     webpackBuildWorker: false,
   },
   async rewrites() {

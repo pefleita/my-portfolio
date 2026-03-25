@@ -2,6 +2,11 @@
 
 import { MusicSourceInterface } from "./MusicSourceInterface";
 
+/** 同一会话内按歌曲去重，避免 Strict Mode / effect 重跑对同一 id 反复打 song/detail */
+const METADATA_TTL_MS = 1000 * 60 * 30;
+const metadataCache = new Map();
+const metadataInflight = new Map();
+
 export class NeteaseMusicSource extends MusicSourceInterface {
   constructor(playlistId = "13153655441") {
     super();
@@ -16,7 +21,7 @@ export class NeteaseMusicSource extends MusicSourceInterface {
   async getPlaylist() {
     try {
       const response = await fetch(
-        `${this.apiBaseUrl}/playlist?id=${this.playlistId}`
+        `${this.apiBaseUrl}/playlist?id=${this.playlistId}`,
       );
       if (!response.ok) throw new Error("获取网易云歌单失败");
       const data = await response.json();
@@ -75,117 +80,97 @@ export class NeteaseMusicSource extends MusicSourceInterface {
   }
 
   async getMetadata(trackId) {
-    try {
-      const response = await fetch(
-        `${this.apiBaseUrl}/song/detail?ids=${trackId}`
-      );
-      if (!response.ok) throw new Error("获取歌曲详情失败");
-      const data = await response.json();
-
-      // 打印完整的返回数据，便于调试
-      console.log("歌曲详情返回数据:", JSON.stringify(data));
-
-      // 检查不同可能的数据结构，并确保ID匹配
-      let song = null;
-
-      // 尝试标准格式，确保ID匹配
-      if (data.songs && data.songs.length > 0) {
-        song = data.songs.find((s) => s.id.toString() === trackId.toString());
-      }
-      // 尝试result格式，确保ID匹配
-      else if (
-        data.result &&
-        data.result.songs &&
-        data.result.songs.length > 0
-      ) {
-        song = data.result.songs.find(
-          (s) => s.id.toString() === trackId.toString()
-        );
-      }
-      // 直接使用歌单中的歌曲数据，确保ID匹配
-      else if (
-        data.result &&
-        data.result.tracks &&
-        data.result.tracks.length > 0
-      ) {
-        song = data.result.tracks.find(
-          (t) => t.id.toString() === trackId.toString()
-        );
-      }
-
-      if (!song) {
-        console.error("未找到匹配的歌曲详情,返回数据结构:", data);
-        throw new Error("获取的歌曲详情格式不正确");
-      }
-
-      // 适应不同的字段命名，并添加ID验证
-      const metadata = {
-        id: song.id.toString(), // 添加ID字段用于验证
-        title: song.name,
-        artist:
-          (song.artists || song.ar)?.map((a) => a.name).join("/") || "未知歌手",
-        album: (song.album || song.al)?.name || "未知专辑",
-        cover: (song.album || song.al)?.picUrl || null,
-        duration: song.duration || (song.dt ? song.dt / 1000 : 0),
-      };
-
-      // 验证返回的数据是否与请求的trackId匹配
-      if (metadata.id !== trackId.toString()) {
-        console.error("元数据ID不匹配:", {
-          expected: trackId,
-          got: metadata.id,
-        });
-        throw new Error("元数据ID不匹配");
-      }
-
-      return metadata;
-    } catch (error) {
-      console.error("获取歌曲详情失败:", error);
-      return {
-        id: trackId,
-        title: `歌曲 ID: ${trackId}`,
-        artist: "未知歌手",
-        album: "未知专辑",
-        cover: null,
-        duration: 0,
-      };
+    const key = String(trackId);
+    const hit = metadataCache.get(key);
+    if (hit && Date.now() - hit.ts < METADATA_TTL_MS) {
+      return hit.data;
     }
+    const pending = metadataInflight.get(key);
+    if (pending) return pending;
+
+    const task = (async () => {
+      try {
+        const response = await fetch(
+          `${this.apiBaseUrl}/song/detail?ids=${trackId}`,
+        );
+        if (!response.ok) throw new Error("获取歌曲详情失败");
+        const data = await response.json();
+
+        let song = null;
+
+        if (data.songs && data.songs.length > 0) {
+          song = data.songs.find((s) => s.id.toString() === trackId.toString());
+        } else if (
+          data.result &&
+          data.result.songs &&
+          data.result.songs.length > 0
+        ) {
+          song = data.result.songs.find(
+            (s) => s.id.toString() === trackId.toString(),
+          );
+        } else if (
+          data.result &&
+          data.result.tracks &&
+          data.result.tracks.length > 0
+        ) {
+          song = data.result.tracks.find(
+            (t) => t.id.toString() === trackId.toString(),
+          );
+        }
+
+        if (!song) {
+          console.error("未找到匹配的歌曲详情,返回数据结构:", data);
+          throw new Error("获取的歌曲详情格式不正确");
+        }
+
+        const metadata = {
+          id: song.id.toString(),
+          title: song.name,
+          artist:
+            (song.artists || song.ar)?.map((a) => a.name).join("/") ||
+            "未知歌手",
+          album: (song.album || song.al)?.name || "未知专辑",
+          cover: (song.album || song.al)?.picUrl || null,
+          duration: song.duration || (song.dt ? song.dt / 1000 : 0),
+        };
+
+        if (metadata.id !== trackId.toString()) {
+          console.error("元数据ID不匹配:", {
+            expected: trackId,
+            got: metadata.id,
+          });
+          throw new Error("元数据ID不匹配");
+        }
+
+        metadataCache.set(key, { data: metadata, ts: Date.now() });
+        return metadata;
+      } catch (error) {
+        console.error("获取歌曲详情失败:", error);
+        const fallback = {
+          id: key,
+          title: `歌曲 ID: ${trackId}`,
+          artist: "未知歌手",
+          album: "未知专辑",
+          cover: null,
+          duration: 0,
+        };
+        metadataCache.set(key, { data: fallback, ts: Date.now() });
+        return fallback;
+      } finally {
+        metadataInflight.delete(key);
+      }
+    })();
+
+    metadataInflight.set(key, task);
+    return task;
   }
 
-  async getAudioUrl(trackId) {
-    try {
-      const response = await fetch(`${this.apiBaseUrl}/song/url?id=${trackId}`);
-      if (!response.ok) throw new Error("获取歌曲URL失败");
-      const data = await response.json();
-
-      // 打印完整的返回数据，便于调试
-      console.log("歌曲URL返回数据:", JSON.stringify(data));
-
-      // 尝试不同的数据结构
-      let url = null;
-
-      if (data.data && data.data[0] && data.data[0].url) {
-        url = data.data[0].url;
-      } else if (
-        data.result &&
-        data.result.data &&
-        data.result.data[0] &&
-        data.result.data[0].url
-      ) {
-        url = data.result.data[0].url;
-      }
-
-      if (!url) {
-        console.error("未找到歌曲URL,返回数据结构:", data);
-        // 备选方案：尝试使用固定URL格式
-        return `https://music.163.com/song/media/outer/url?id=${trackId}.mp3`;
-      }
-
-      return url;
-    } catch (error) {
-      console.error("获取歌曲URL失败:", error);
-      // 备选方案：尝试使用固定URL格式
-      return `https://music.163.com/song/media/outer/url?id=${trackId}.mp3`;
-    }
+  /**
+   * song/url 路由返回的是同源代理音频流（非 JSON），此处只返回可供 audio 使用的路径。
+   */
+  async getAudioUrl(trackId, level = "lite") {
+    const id = encodeURIComponent(trackId);
+    const q = level ? `&level=${encodeURIComponent(level)}` : "";
+    return `${this.apiBaseUrl}/song/url?id=${id}${q}`;
   }
 }

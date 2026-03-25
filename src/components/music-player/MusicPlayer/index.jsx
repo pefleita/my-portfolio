@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useTheme } from "@/context/ThemeContext";
 import { parseBlob } from "music-metadata";
@@ -29,7 +29,7 @@ const MusicPlayer = () => {
   const [playlistId, setPlaylistId] = useState("13583418396"); // Default playlist ID
   const [showSourceSelector, setShowSourceSelector] = useState(false);
   const [currentTrackUrl, setCurrentTrackUrl] = useState(""); // Store current track URL
-  const [audioQuality, setAudioQuality] = useState("standard"); // Default to lowest quality
+  const [audioQuality, setAudioQuality] = useState("lite"); // 先 64k，接口侧失败会升到 standard
   const [playlistInfo, setPlaylistInfo] = useState(null); // Playlist info state
   const [error, setError] = useState(null);
   const [isInitialized, setIsInitialized] = useState(false);
@@ -38,18 +38,24 @@ const MusicPlayer = () => {
   const [preloadedTracks, setPreloadedTracks] = useState(new Set());
 
   const audioRef = useRef(null);
+  const autoplayUrlRef = useRef("");
   const { isDarkMode } = useTheme();
   const {
     playlist,
     isLoading,
     loadMetadata,
-    getAudioUrl,
     switchSource,
     registerSource,
   } = useMusicSource();
   const { preloadNextAudio, clearPreload, preloadedTrackId } =
     useAudioPreload();
-  const { preloadLyrics } = useLyricCache();
+  const {
+    preloadLyrics,
+    getLyrics,
+    findLyricIndex,
+    lyricPendingById,
+    hasCache: hasLyricCache,
+  } = useLyricCache();
 
   // Function to safely get current track
   const getCurrentTrack = () => {
@@ -64,40 +70,54 @@ const MusicPlayer = () => {
     return playlist[currentTrackIndex];
   };
 
-  // Register Netease music source
+  const playlistIdsKey = useMemo(
+    () => (playlist?.length ? playlist.map((t) => t.id).join(",") : ""),
+    [playlist]
+  );
+
+  const playlistRef = useRef(playlist);
+  playlistRef.current = playlist;
+
+  // 仅用 playlistId 初始化，避免 mount 时 [] 与 [playlistId] 两次 switchSource 导致重复 loadPlaylist、playlist 引用抖动
+  // 每个 URL 只自动播一次，避免 error 后 isPlaying 变 false 又对同一失败地址反复 toggle
   useEffect(() => {
-    const initializePlayer = async () => {
+    if (
+      !isInitialized ||
+      !currentTrackUrl ||
+      !audioRef.current ||
+      isPlaying
+    ) {
+      return;
+    }
+    if (autoplayUrlRef.current === currentTrackUrl) return;
+    autoplayUrlRef.current = currentTrackUrl;
+    const timer = setTimeout(() => {
+      togglePlay();
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [isInitialized, currentTrackUrl, isPlaying]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsInitialized(false);
+    (async () => {
       try {
         const neteaseSource = new NeteaseMusicSource(playlistId);
         registerSource("netease", neteaseSource);
         await switchSource("netease");
-        setIsInitialized(true);
+        if (!cancelled) setIsInitialized(true);
       } catch (err) {
-        setError("Failed to initialize player");
+        if (!cancelled) {
+          setError("Failed to initialize player");
+          setIsInitialized(false);
+        }
       }
+    })();
+    setCurrentTrackIndex(0);
+    autoplayUrlRef.current = "";
+    return () => {
+      cancelled = true;
     };
-
-    initializePlayer();
-  }, []);
-
-  // 添加新的逻辑在加载完成后自动播放
-  useEffect(() => {
-    // 只有当初始化完成且有音乐地址时才尝试播放
-    if (isInitialized && currentTrackUrl && audioRef.current && !isPlaying) {
-      // 延迟一点再开始播放，确保音频已加载
-      const timer = setTimeout(() => {
-        togglePlay();
-      }, 800);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isInitialized, currentTrackUrl]);
-
-  // Update music source when playlist ID changes
-  useEffect(() => {
-    const neteaseSource = new NeteaseMusicSource(playlistId);
-    registerSource("netease", neteaseSource);
-    switchSource("netease");
   }, [playlistId]);
 
   // Ensure currentTrackIndex is always valid
@@ -126,8 +146,8 @@ const MusicPlayer = () => {
       const currentTrackId = playlist[trackIndex].id;
       const metadata = await loadMetadata(currentTrackId);
 
-      // 验证返回的元数据是否匹配当前歌曲
-      if (metadata && metadata.id === currentTrackId) {
+      // 验证返回的元数据是否匹配当前歌曲（接口 id 常为 number）
+      if (metadata && String(metadata.id) === String(currentTrackId)) {
         if (metadata.cover) {
           setCurrentCover(metadata.cover);
         } else if (playlist[trackIndex].album?.picUrl) {
@@ -177,13 +197,16 @@ const MusicPlayer = () => {
     }
   };
 
-  // Extract new metadata and URL when changing tracks
+  // 依赖 playlistIdsKey 而非 playlist 引用，避免缓存 parse 新数组导致重复拉元数据
   useEffect(() => {
+    let cancelled = false;
     let retryCount = 0;
+    let retryTimer = null;
     const maxRetries = 3;
-    const initialDelay = 1000; // 1 second delay for first load
+    const initialDelay = 1000;
 
     const loadTrackData = async () => {
+      if (cancelled) return;
       try {
         if (
           !isLoading &&
@@ -192,33 +215,27 @@ const MusicPlayer = () => {
           currentTrackIndex >= 0 &&
           currentTrackIndex < playlist.length
         ) {
-          // Add delay for initial load
           if (!currentTrackUrl && retryCount === 0) {
             await new Promise((resolve) => setTimeout(resolve, initialDelay));
           }
+          if (cancelled) return;
 
           const metadata = await extractMetadata(currentTrackIndex);
+          if (cancelled) return;
 
-          // If metadata failed and we haven't exceeded max retries
           if (!metadata && retryCount < maxRetries) {
-            retryCount++;
-            console.log(
-              `Retrying metadata load (${retryCount}/${maxRetries})...`
-            );
-            setTimeout(loadTrackData, 1000 * retryCount); // Exponential backoff
+            retryCount += 1;
+            retryTimer = setTimeout(loadTrackData, 1000 * retryCount);
             return;
           }
 
           await loadCurrentTrackUrl(currentTrackIndex);
         }
       } catch (error) {
+        if (cancelled) return;
         if (retryCount < maxRetries) {
-          retryCount++;
-          console.log(
-            `Retrying after error (${retryCount}/${maxRetries}):`,
-            error
-          );
-          setTimeout(loadTrackData, 1000 * retryCount);
+          retryCount += 1;
+          retryTimer = setTimeout(loadTrackData, 1000 * retryCount);
         } else {
           console.warn("Failed to load track data after retries:", error);
         }
@@ -227,18 +244,11 @@ const MusicPlayer = () => {
 
     loadTrackData();
 
-    // Cleanup function
     return () => {
-      retryCount = maxRetries; // Prevent any pending retries
+      cancelled = true;
+      if (retryTimer) clearTimeout(retryTimer);
     };
-  }, [currentTrackIndex, playlist, isLoading]);
-
-  // Handle music source change
-  const handleSourceChange = (source) => {
-    setCurrentSource(source);
-    switchSource(source);
-    setShowSourceSelector(false);
-  };
+  }, [currentTrackIndex, playlistIdsKey, isLoading, audioQuality]);
 
   // Handle playlist ID change
   const handlePlaylistIdChange = (e) => {
@@ -259,9 +269,7 @@ const MusicPlayer = () => {
           audioRef.current.load();
           setTimeout(() => {
             audioRef.current.play().catch(() => {
-              if (playlist && playlist.length > 1) {
-                playNext();
-              }
+              setIsPlaying(false);
             });
           }, 1000);
         });
@@ -269,7 +277,7 @@ const MusicPlayer = () => {
     } else {
       audioRef.current.pause();
     }
-    setIsPlaying(!isPlaying);
+    setIsPlaying((prev) => !prev);
   };
 
   // Switch to next track
@@ -306,48 +314,47 @@ const MusicPlayer = () => {
     setVolume(vol);
   };
 
-  // When playlist loads, extract playlist info
+  // When playlist loads, extract playlist info（依赖 playlistIdsKey，避免后台刷新仅替换数组引用时反复打 playlist 接口）
   useEffect(() => {
-    if (!isLoading && playlist && playlist.length > 0) {
-      // Try to extract playlist info from API response
-      const fetchPlaylistInfo = async () => {
-        try {
-          // Only try to get playlist info for Netease music source
-          const response = await fetch(
-            `/api/netease/playlist?id=${playlistId}`
-          );
-          if (response.ok) {
-            const data = await response.json();
-            if (data.result) {
-              setPlaylistInfo({
-                name: data.result.name || "Unknown Playlist",
-                description: data.result.description || "",
-                trackCount: data.result.trackCount || playlist.length,
-                creator: data.result.creator?.nickname || "Unknown User",
-                coverImgUrl: data.result.coverImgUrl,
-              });
-              return;
-            }
+    if (isLoading || !playlistIdsKey) return;
+    const pl = playlistRef.current;
+    if (!pl?.length) return;
+
+    const fetchPlaylistInfo = async () => {
+      try {
+        const response = await fetch(
+          `/api/netease/playlist?id=${playlistId}`
+        );
+        if (response.ok) {
+          const data = await response.json();
+          if (data.result) {
+            setPlaylistInfo({
+              name: data.result.name || "Unknown Playlist",
+              description: data.result.description || "",
+              trackCount: data.result.trackCount || pl.length,
+              creator: data.result.creator?.nickname || "Unknown User",
+              coverImgUrl: data.result.coverImgUrl,
+            });
+            return;
           }
-
-          // If cannot get detailed info, use simple info
-          setPlaylistInfo({
-            name: "Playlist " + playlistId,
-            trackCount: playlist.length,
-            description: "",
-          });
-        } catch (error) {
-          setPlaylistInfo({
-            name: "Playlist " + playlistId,
-            trackCount: playlist.length,
-            description: "",
-          });
         }
-      };
 
-      fetchPlaylistInfo();
-    }
-  }, [playlist, isLoading, playlistId]);
+        setPlaylistInfo({
+          name: "Playlist " + playlistId,
+          trackCount: pl.length,
+          description: "",
+        });
+      } catch (error) {
+        setPlaylistInfo({
+          name: "Playlist " + playlistId,
+          trackCount: pl.length,
+          description: "",
+        });
+      }
+    };
+
+    fetchPlaylistInfo();
+  }, [playlistIdsKey, isLoading, playlistId]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -371,29 +378,8 @@ const MusicPlayer = () => {
     };
 
     const handleError = () => {
-      const mediaError = audio.error;
-      if (mediaError) {
-        if (playlist && playlist.length > 0 && playlist[currentTrackIndex]) {
-          setCurrentTrackUrl("");
-
-          setTimeout(() => {
-            const proxyUrl = `/api/netease/song/url?id=${playlist[currentTrackIndex].id}`;
-            setCurrentTrackUrl(proxyUrl);
-
-            setTimeout(() => {
-              if (audioRef.current) {
-                audioRef.current.load();
-              }
-            }, 500);
-          }, 500);
-
-          return;
-        }
-      }
-
-      if (playlist && playlist.length > 1) {
-        setTimeout(playNext, 2000);
-      }
+      setIsPlaying(false);
+      // 不再自动切下一首：无版权时 API 已返回 404，自动切歌会在整列表上循环
     };
 
     audio.addEventListener("loadedmetadata", handleLoadedMetadata);
@@ -416,17 +402,18 @@ const MusicPlayer = () => {
     setShowPlaylist(false);
   };
 
-  // 在当前歌曲加载完成后预加载下一首
+  // 在当前歌曲加载完成后预加载下一首（依赖 playlistIdsKey，避免歌单引用抖动重复拉下一首 URL）
   useEffect(() => {
-    if (duration > 0 && playlist?.length > 1) {
-      const nextIndex = (currentTrackIndex + 1) % playlist.length;
-      const nextTrackId = playlist[nextIndex].id;
+    const pl = playlistRef.current;
+    if (duration > 0 && pl && pl.length > 1) {
+      const nextIndex = (currentTrackIndex + 1) % pl.length;
+      const nextTrackId = pl[nextIndex].id;
 
-      if (nextTrackId !== preloadedTrackId) {
+      if (String(nextTrackId) !== String(preloadedTrackId ?? "")) {
         preloadNextAudio(nextTrackId, audioQuality);
       }
     }
-  }, [duration, currentTrackIndex, playlist]);
+  }, [duration, currentTrackIndex, playlistIdsKey, preloadedTrackId, audioQuality]);
 
   // 切换播放列表时清理预加载
   useEffect(() => {
@@ -445,30 +432,25 @@ const MusicPlayer = () => {
     setCurrentTime(time);
   };
 
-  // 当歌曲变化时预加载歌词
+  // 当歌曲变化时预加载歌词（当前 + 下一首；依赖 playlistIdsKey 避免歌单引用抖动重复请求）
   useEffect(() => {
-    if (
-      !isLoading &&
-      playlist &&
-      playlist.length > 0 &&
-      currentTrackIndex >= 0
-    ) {
-      const currentTrack = playlist[currentTrackIndex];
-      if (currentTrack && currentTrack.id) {
-        // 预加载当前歌曲的歌词
-        preloadLyrics(currentTrack.id);
+    if (isLoading || !playlistIdsKey || currentTrackIndex < 0) return;
+    const pl = playlistRef.current;
+    if (!pl?.length) return;
 
-        // 如果有下一首歌曲，也预加载它的歌词
-        if (playlist.length > 1) {
-          const nextIndex = (currentTrackIndex + 1) % playlist.length;
-          const nextTrack = playlist[nextIndex];
-          if (nextTrack && nextTrack.id) {
-            preloadLyrics(nextTrack.id);
-          }
-        }
+    const currentTrack = pl[currentTrackIndex];
+    if (!currentTrack?.id) return;
+
+    preloadLyrics(currentTrack.id);
+
+    if (pl.length > 1) {
+      const nextIndex = (currentTrackIndex + 1) % pl.length;
+      const nextTrack = pl[nextIndex];
+      if (nextTrack?.id) {
+        preloadLyrics(nextTrack.id);
       }
     }
-  }, [currentTrackIndex, playlist, isLoading, preloadLyrics]);
+  }, [currentTrackIndex, playlistIdsKey, isLoading, preloadLyrics]);
 
   const EmptyPlaylist = ({ isDarkMode }) => (
     <div
@@ -494,6 +476,8 @@ const MusicPlayer = () => {
     </div>
   );
 
+  const activeTrack = getCurrentTrack();
+
   return (
     <div className="fixed inset-x-0 bottom-0 flex justify-center items-center pb-1 md:pb-8 z-50 pointer-events-none">
       <div className="relative w-[75%] md:w-[600px] max-w-[650px]">
@@ -503,12 +487,24 @@ const MusicPlayer = () => {
             <div style={{ width: "100%", maxWidth: "750px", margin: "0 auto" }}>
               <LyricView
                 isDarkMode={isDarkMode}
-                currentTrackId={getCurrentTrack()?.id}
+                currentTrackId={activeTrack?.id}
+                fallbackTitle={activeTrack?.name}
+                fallbackArtist={activeTrack?.artists?.[0]?.name}
                 currentTime={currentTime}
                 isVisible={showLyrics}
                 onClose={() => setShowLyrics(false)}
                 onSeek={handleLyricSeek}
                 albumCover={currentCover}
+                getLyrics={getLyrics}
+                preloadLyrics={preloadLyrics}
+                findLyricIndex={findLyricIndex}
+                lyricLoading={
+                  !!(
+                    activeTrack?.id &&
+                    lyricPendingById[String(activeTrack.id)]
+                  )
+                }
+                hasLyricCache={hasLyricCache}
               />
             </div>
           </div>
@@ -680,11 +676,6 @@ const MusicPlayer = () => {
                 src={currentTrackUrl}
                 preload="auto"
                 crossOrigin="anonymous"
-                onError={() => {
-                  if (playlist && playlist.length > 1) {
-                    setTimeout(playNext, 2000);
-                  }
-                }}
               />
 
               <div className="flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-4">
