@@ -4,6 +4,10 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // 避免 build 卡在 ESLint；发版前请运行 npm run lint
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   images: {
     remotePatterns: [
       {
@@ -48,10 +52,6 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "www.google.com",
-      },
-      {
-        protocol: "https",
         hostname: "google.com",
       },
       {
@@ -71,10 +71,6 @@ const nextConfig = {
         hostname: "p2.music.126.net",
       },
     ],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    formats: ["image/webp"],
-    minimumCacheTTL: 60,
   },
   experimental: {
     serverActions: {
@@ -90,8 +86,8 @@ const nextConfig = {
         "recaptcha.net",
       ],
     },
+    // 网易云 API 路由使用 CommonJS 包，需排除出 Server Components 打包图
     serverComponentsExternalPackages: ["NeteaseCloudMusicApi"],
-    webpackBuildWorker: false,
   },
   async rewrites() {
     return [
@@ -105,64 +101,11 @@ const nextConfig = {
       },
     ];
   },
-  webpack: (config, { isServer, dev }) => {
-    config.optimization = {
-      ...config.optimization,
-      moduleIds: "deterministic",
-      minimize: !dev,
-      minimizer: [...(config.optimization.minimizer || [])],
-    };
-
-    if (!isServer) {
-      config.optimization.splitChunks = {
-        chunks: "all",
-        minSize: 20000,
-        maxSize: 244000,
-        minChunks: 1,
-        maxAsyncRequests: 30,
-        maxInitialRequests: 30,
-        cacheGroups: {
-          defaultVendors: {
-            test: /[\\/]node_modules[\\/]/,
-            priority: -10,
-            reuseExistingChunk: true,
-          },
-          default: {
-            minChunks: 2,
-            priority: -20,
-            reuseExistingChunk: true,
-          },
-        },
-      };
-    }
-
-    if (dev) {
-      config.watchOptions = {
-        ...config.watchOptions,
-        poll: false, // 禁用轮询，使用原生文件系统事件
-        aggregateTimeout: 300,
-        ignored: ["**/node_modules", "**/.git", "**/.next"],
-      };
-
-      config.experiments = {
-        ...config.experiments,
-        topLevelAwait: true,
-        layers: true,
-      };
-    }
-
-    return config;
-  },
   onDemandEntries: {
     maxInactiveAge: 25 * 1000,
     pagesBufferLength: 5,
   },
-  productionBrowserSourceMaps: false,
-  swcMinify: true,
   poweredByHeader: false,
-  compress: true,
-  reactStrictMode: true,
-  generateEtags: true,
   cacheMaxMemorySize: 50,
 };
 

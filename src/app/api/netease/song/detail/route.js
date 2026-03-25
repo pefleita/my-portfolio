@@ -1,7 +1,4 @@
-import {
-  getNeteaseApi,
-  neteaseRequestOptions,
-} from "@/lib/neteaseNcm";
+import { getNeteaseApi, neteaseRequestOptions } from "@/lib/neteaseNcm";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -38,7 +35,7 @@ export async function GET(request) {
         ],
         code: 200,
       },
-      { status: 200 }
+      { status: 200 },
     );
   }
 }

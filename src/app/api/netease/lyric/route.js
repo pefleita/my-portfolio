@@ -1,7 +1,4 @@
-import {
-  getNeteaseApi,
-  neteaseRequestOptions,
-} from "@/lib/neteaseNcm";
+import { getNeteaseApi, neteaseRequestOptions } from "@/lib/neteaseNcm";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -13,7 +10,7 @@ export async function GET(request) {
         code: 400,
         message: "Missing track ID",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
@@ -35,7 +32,7 @@ export async function GET(request) {
         code: 500,
         message: error.message || "获取歌词失败",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
