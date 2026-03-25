@@ -61,6 +61,16 @@ const PROJECT_DATA = [
     gitUrl: "https://github.com/Rickyoung221/LAHackCoronaVirus",
     previewUrl: "/",
   },
+  {
+    id: 7,
+    title: "Capstone: Partitioning Advisor",
+    description:
+      "This project presents a lightweight, workload-aware Partitioning Advisor for Spark–Hive systems. It recommends an optimal partitioning strategy (Hive partitioning or Spark repartition) and partition count based on data size, query type, and optimization objective. The system is built on an empirical experiment summary, enabling fast and interpretable lookup-based recommendations without complex cost models. Evaluated across multiple workloads, the Advisor achieves 100% agreement with the best observed configurations for runtime. Results show that partitioning decisions significantly impact performance, especially for join queries and large datasets. The solution is fully reproducible and designed to reduce manual tuning while improving consistency in distributed data processing pipelines.",
+    image: "/images/projects/capstone.png",
+    tag: ["All", "Data"],
+    gitUrl: "https://github.com/Rickyoung221/UCLA_Capstone",
+    previewUrl: "/",
+  },
 ];
 
 export default PROJECT_DATA;
