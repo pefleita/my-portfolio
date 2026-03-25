@@ -1,31 +1,30 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MdClose } from "react-icons/md";
-import { useLyricCache } from "./hooks/useLyricCache";
 
 const LyricView = ({
   isDarkMode,
   currentTrackId,
+  fallbackTitle,
+  fallbackArtist,
   currentTime,
   isVisible,
   onClose,
   onSeek,
   albumCover,
+  getLyrics,
+  preloadLyrics,
+  findLyricIndex,
+  lyricLoading,
+  hasLyricCache,
 }) => {
   const [currentIndex, setCurrentIndex] = useState(-1);
-  const [backgroundBlur, setBackgroundBlur] = useState(10);
-  const [backgroundOpacity, setBackgroundOpacity] = useState(0.95);
+  /** 模糊：CSS filter blur(px)，越大越糊，与「透明度」无关 */
+  const [backgroundBlur, setBackgroundBlur] = useState(8);
+  /** 封面图层不透明度：越大背景越实；与 Blur 滑块无关 */
+  const [backgroundOpacity, setBackgroundOpacity] = useState(1);
   const lyricsContainerRef = useRef(null);
   const viewRef = useRef(null);
-
-  // 使用歌词缓存hook
-  const {
-    preloadLyrics,
-    getLyrics,
-    findLyricIndex,
-    loading: cacheLoading,
-    hasCache,
-  } = useLyricCache();
 
   // 处理点击外部关闭
   useEffect(() => {
@@ -76,8 +75,10 @@ const LyricView = ({
         const itemTop = currentItem.offsetTop;
         const itemHeight = currentItem.clientHeight;
 
-        // 计算理想的滚动位置：当前歌词在容器中间
-        const targetScrollTop = itemTop - containerHeight / 2 + itemHeight / 2;
+        // 当前行对齐在约 36% 高度处（偏上），避免总在正中间
+        const lineAnchorRatio = 0.36;
+        const targetScrollTop =
+          itemTop - containerHeight * lineAnchorRatio + itemHeight / 2;
 
         // 使用平滑滚动
         container.scrollTo({
@@ -100,18 +101,16 @@ const LyricView = ({
     setBackgroundBlur(parseInt(e.target.value, 10));
   };
 
-  // 主题变化时进行适当的UI更新
-  useEffect(() => {
-    console.log("Theme changed:", isDarkMode ? "dark" : "light");
-  }, [isDarkMode]);
-
   // 从缓存中获取当前歌曲的歌词数据
   const { lyrics, translatedLyrics, songInfo } = currentTrackId
     ? getLyrics(currentTrackId)
     : { lyrics: [], translatedLyrics: [], songInfo: null };
 
+  const displayTitle = songInfo?.name ?? fallbackTitle ?? null;
+  const displayArtist = songInfo?.artist ?? fallbackArtist ?? null;
+
   // 显示加载状态
-  const loading = cacheLoading && !hasCache(currentTrackId);
+  const loading = lyricLoading && !hasLyricCache(currentTrackId);
 
   return (
     <AnimatePresence>
@@ -147,7 +146,7 @@ const LyricView = ({
           {/* 暗色遮罩增强文字可读性 */}
           <div
             className={`absolute inset-0 z-0 ${
-              isDarkMode ? "bg-[#002b36]/40" : "bg-[#fdf6e3]/40"
+              isDarkMode ? "bg-[#002b36]/28" : "bg-[#fdf6e3]/28"
             }`}
           ></div>
 
@@ -161,29 +160,32 @@ const LyricView = ({
               }`}
             >
               <div className="flex-1 flex flex-col pr-2 min-w-0">
-                {songInfo && (
+                {displayTitle || displayArtist ? (
                   <>
-                    <h3
-                      className={`text-sm md:text-base font-medium truncate ${
-                        isDarkMode
-                          ? "text-[#93a1a1] opacity-90"
-                          : "text-black opacity-90" // 光亮模式下改为黑色
-                      }`}
-                    >
-                      {songInfo.name}
-                    </h3>
-                    <div
-                      className={`text-xs md:text-sm truncate ${
-                        isDarkMode
-                          ? "text-[#839496] opacity-80"
-                          : "text-black opacity-70" // 光亮模式下改为黑色
-                      }`}
-                    >
-                      {songInfo.artist}
-                    </div>
+                    {displayTitle ? (
+                      <h3
+                        className={`text-sm md:text-base font-medium truncate ${
+                          isDarkMode
+                            ? "text-[#93a1a1] opacity-90"
+                            : "text-black opacity-90" // 光亮模式下改为黑色
+                        }`}
+                      >
+                        {displayTitle}
+                      </h3>
+                    ) : null}
+                    {displayArtist ? (
+                      <div
+                        className={`text-xs md:text-sm truncate ${
+                          isDarkMode
+                            ? "text-[#839496] opacity-80"
+                            : "text-black opacity-70" // 光亮模式下改为黑色
+                        }`}
+                      >
+                        {displayArtist}
+                      </div>
+                    ) : null}
                   </>
-                )}
-                {!songInfo && (
+                ) : (
                   <h3
                     className={`text-sm md:text-base font-medium ${
                       isDarkMode
@@ -198,11 +200,17 @@ const LyricView = ({
               <div className="flex items-center gap-3 flex-shrink-0">
                 {/* 控制区域 - 更加简洁，移除翻译按钮 */}
                 <div className="flex items-center gap-3">
-                  {/* 模糊度调整 - 简化标签 */}
-                  <div className="flex items-center gap-1.5">
+                  <div
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 shadow-sm ${
+                      isDarkMode
+                        ? "border-[#586e75]/80 bg-[#073642]/70"
+                        : "border-[#93a1a1]/70 bg-[#eee8d5]/90"
+                    }`}
+                    title="背景封面模糊强度"
+                  >
                     <span
-                      className={`text-xs ${
-                        isDarkMode ? "text-[#839496] opacity-80" : "opacity-50" // Solarized dark颜色系列
+                      className={`whitespace-nowrap text-xs font-semibold uppercase tracking-wide ${
+                        isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
                       }`}
                     >
                       Blur
@@ -213,8 +221,20 @@ const LyricView = ({
                       max="20"
                       value={backgroundBlur}
                       onChange={handleBlurChange}
-                      className="w-12 sm:w-16 h-1.5 opacity-70"
+                      aria-label="背景模糊"
+                      className={`h-2 w-[5.5rem] shrink-0 cursor-pointer appearance-none rounded-full sm:w-32 [&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full ${
+                        isDarkMode
+                          ? "[accent-color:#2aa198] [&::-webkit-slider-runnable-track]:bg-[#002b36]/80 [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[#002b36]/80"
+                          : "[accent-color:#268bd2] [&::-webkit-slider-runnable-track]:bg-[#fdf6e3] [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[#fdf6e3]"
+                      }`}
                     />
+                    <span
+                      className={`min-w-[1.25rem] text-right text-xs font-mono font-semibold tabular-nums ${
+                        isDarkMode ? "text-[#2aa198]" : "text-[#268bd2]"
+                      }`}
+                    >
+                      {backgroundBlur}
+                    </span>
                   </div>
                 </div>
 
@@ -266,8 +286,8 @@ const LyricView = ({
                   </div>
                 ) : (
                   <div className="min-h-full flex flex-col items-center">
-                    {/* 顶部空白区域，使歌词能够滚动到中间位置 */}
-                    <div className="h-[30vh]"></div>
+                    {/* 顶部垫高，配合 lineAnchorRatio 让当前行不必落在视口正中 */}
+                    <div className="h-[22vh]"></div>
 
                     {lyrics.map((line, index) => (
                       <div
@@ -323,14 +343,12 @@ const LyricView = ({
                       </div>
                     ))}
 
-                    {/* 底部空白区域，使歌词能够滚动到中间位置 */}
-                    <div className="h-[30vh]"></div>
+                    <div className="h-[22vh]"></div>
                   </div>
                 )}
               </div>
             )}
 
-            {/* 小提示 - 增加透明度 */}
             <div
               className={`absolute bottom-3 left-0 right-0 text-center text-xs md:text-sm opacity-50 ${
                 isDarkMode ? "text-[#93a1a1]" : "text-black" // 光亮模式下改为黑色

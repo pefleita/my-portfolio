@@ -1,8 +1,8 @@
 const TIMELINE_ITEMS = [
   {
-    date: "June 2025 - Dec 2025",
+    date: "June 2025 - Mar 2026",
     title: "Software Engineer Intern",
-    location: "TikTok | San Jose, CA",
+    location: "TikTok Ads (ByteDance) | San Jose, CA",
     description: "Ads Infrastructure & Auto-Scaling Platform Development",
     logo: "/images/experience/tiktok_logo.jpeg",
     details:

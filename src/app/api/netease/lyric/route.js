@@ -1,4 +1,4 @@
-// 网易云音乐歌词获取API
+import { getNeteaseApi, neteaseRequestOptions } from "@/lib/neteaseNcm";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -10,35 +10,29 @@ export async function GET(request) {
         code: 400,
         message: "Missing track ID",
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
   try {
-    // 从网易云音乐API获取歌词
-    const lyricsUrl = `https://neteasecloudmusicapi.vercel.app/lyric?id=${trackId}`;
-    const lyricsResponse = await fetch(lyricsUrl, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-      },
+    const ncm = getNeteaseApi();
+    const res = await ncm.lyric({
+      id: trackId,
+      ...neteaseRequestOptions(),
     });
 
-    if (!lyricsResponse.ok) {
-      throw new Error(`获取歌词失败: ${lyricsResponse.status}`);
+    if (res.status !== 200) {
+      throw new Error(`获取歌词失败: ${res.status}`);
     }
 
-    const lyricsData = await lyricsResponse.json();
-
-    // 转发API响应
-    return Response.json(lyricsData);
+    return Response.json(res.body);
   } catch (error) {
     return Response.json(
       {
         code: 500,
         message: error.message || "获取歌词失败",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -86,6 +86,8 @@ const nextConfig = {
         "recaptcha.net",
       ],
     },
+    // 网易云 API 路由使用 CommonJS 包，需排除出 Server Components 打包图
+    serverComponentsExternalPackages: ["NeteaseCloudMusicApi"],
   },
   async rewrites() {
     return [

@@ -6,7 +6,7 @@ export const useAudioPreload = () => {
   const [preloadTrack, setPreloadTrack] = useState(null);
   const [isPreloading, setIsPreloading] = useState(false);
 
-  const preloadNextAudio = async (trackId, audioQuality = "standard") => {
+  const preloadNextAudio = async (trackId, audioQuality = "lite") => {
     if (!trackId || isPreloading || preloadTrack?.id === trackId) {
       return;
     }

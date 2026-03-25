@@ -1,12 +1,23 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { MusicSourceManager } from "../services/MusicSourceManager";
 
-const CACHE_KEY = "netease_playlist_cache";
 const CACHE_EXPIRY = 1000 * 60 * 60; // 1 hour
+const LEGACY_CACHE_KEY = "netease_playlist_cache";
 
 const musicSourceManager = new MusicSourceManager();
+
+function playlistCacheKey() {
+  return `music_playlist_v2_${musicSourceManager.getCurrentSourceName()}`;
+}
+
+function samePlaylistByIds(a, b) {
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+    return false;
+  }
+  return a.every((t, i) => String(t.id) === String(b[i]?.id));
+}
 
 export const useMusicSource = () => {
   const [playlist, setPlaylist] = useState([]);
@@ -15,25 +26,32 @@ export const useMusicSource = () => {
 
   const loadPlaylist = async () => {
     try {
-      // Try to load from cache first
-      const cached = localStorage.getItem(CACHE_KEY);
+      try {
+        localStorage.removeItem(LEGACY_CACHE_KEY);
+      } catch {
+        /* ignore */
+      }
+
+      const key = playlistCacheKey();
+      const cached = localStorage.getItem(key);
       if (cached) {
         const { data, timestamp } = JSON.parse(cached);
         const isExpired = Date.now() - timestamp > CACHE_EXPIRY;
+        const isEmpty = !Array.isArray(data) || data.length === 0;
 
-        if (!isExpired) {
-          setPlaylist(data);
+        if (!isExpired && !isEmpty) {
+          setPlaylist((prev) =>
+            samePlaylistByIds(prev, data) ? prev : data
+          );
           setIsLoading(false);
-
-          // Refresh cache in background
           refreshPlaylistInBackground();
           return;
-        } else {
-          localStorage.removeItem(CACHE_KEY);
+        }
+        if (isExpired) {
+          localStorage.removeItem(key);
         }
       }
 
-      // If no cache or expired, load from source
       await loadFromSource();
     } catch (err) {
       setError(err.message);
@@ -48,16 +66,22 @@ export const useMusicSource = () => {
       const source = musicSourceManager.getCurrentSource();
       const newPlaylist = await source.getPlaylist();
 
-      // Update cache
-      localStorage.setItem(
-        CACHE_KEY,
-        JSON.stringify({
-          data: newPlaylist,
-          timestamp: Date.now(),
-        })
-      );
+      const key = playlistCacheKey();
+      if (Array.isArray(newPlaylist) && newPlaylist.length > 0) {
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            data: newPlaylist,
+            timestamp: Date.now(),
+          }),
+        );
+      } else {
+        localStorage.removeItem(key);
+      }
 
-      setPlaylist(newPlaylist);
+      setPlaylist((prev) =>
+        samePlaylistByIds(prev, newPlaylist) ? prev : newPlaylist
+      );
       setError(null);
     } catch (err) {
       setError(err.message);
@@ -71,19 +95,24 @@ export const useMusicSource = () => {
     try {
       const source = musicSourceManager.getCurrentSource();
       const newPlaylist = await source.getPlaylist();
+      const key = playlistCacheKey();
 
-      // Update cache and state only if new data is different
-      if (JSON.stringify(newPlaylist) !== JSON.stringify(playlist)) {
-        localStorage.setItem(
-          CACHE_KEY,
-          JSON.stringify({
-            data: newPlaylist,
-            timestamp: Date.now(),
-          })
-        );
-        setPlaylist(newPlaylist);
-      }
-    } catch (err) {
+      setPlaylist((prev) => {
+        if (JSON.stringify(newPlaylist) === JSON.stringify(prev)) {
+          return prev;
+        }
+        if (Array.isArray(newPlaylist) && newPlaylist.length > 0) {
+          localStorage.setItem(
+            key,
+            JSON.stringify({
+              data: newPlaylist,
+              timestamp: Date.now(),
+            }),
+          );
+        }
+        return newPlaylist;
+      });
+    } catch {
       // Silent fail for background refresh
     }
   };
@@ -116,11 +145,6 @@ export const useMusicSource = () => {
       setError(err.message);
     }
   };
-
-  // Load playlist on mount
-  useEffect(() => {
-    loadPlaylist();
-  }, []);
 
   return {
     playlist,
