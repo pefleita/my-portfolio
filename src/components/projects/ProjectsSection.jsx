@@ -41,6 +41,11 @@ const ProjectsSection = () => {
         />
         <ProjectTag
           onClick={handleTagChange}
+          name="Systems"
+          isSelected={tag === "Systems"}
+        />
+        <ProjectTag
+          onClick={handleTagChange}
           name="ML"
           isSelected={tag === "ML"}
         />

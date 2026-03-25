@@ -46,7 +46,7 @@ const PROJECT_DATA = [
     description:
       "implementing a reliable data transfer protocol (TCP) over UDP, showcasing key networking concepts like packet handling and error recovery.",
     image: "/images/projects/udp-tcp.png",
-    tag: ["All", "Web"],
+    tag: ["All", "Systems"],
     gitUrl:
       "https://github.com/Rickyoung221/UCLA-CS118-SPRING2021/tree/main/Project2",
     previewUrl: "/",
