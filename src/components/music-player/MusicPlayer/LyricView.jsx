@@ -201,10 +201,10 @@ const LyricView = ({
                 {/* 控制区域 - 更加简洁，移除翻译按钮 */}
                 <div className="flex items-center gap-3">
                   <div
-                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 shadow-sm ${
+                    className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 bg-transparent ${
                       isDarkMode
-                        ? "border-[#586e75]/80 bg-[#073642]/70"
-                        : "border-[#93a1a1]/70 bg-[#eee8d5]/90"
+                        ? "border-[#586e75]/45"
+                        : "border-[#93a1a1]/45"
                     }`}
                     title="背景封面模糊强度"
                   >
@@ -224,8 +224,8 @@ const LyricView = ({
                       aria-label="背景模糊"
                       className={`h-2 w-[5.5rem] shrink-0 cursor-pointer appearance-none rounded-full sm:w-32 [&::-webkit-slider-runnable-track]:h-2 [&::-webkit-slider-runnable-track]:rounded-full ${
                         isDarkMode
-                          ? "[accent-color:#2aa198] [&::-webkit-slider-runnable-track]:bg-[#002b36]/80 [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[#002b36]/80"
-                          : "[accent-color:#268bd2] [&::-webkit-slider-runnable-track]:bg-[#fdf6e3] [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[#fdf6e3]"
+                          ? "[accent-color:#2aa198] [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-transparent"
+                          : "[accent-color:#268bd2] [&::-webkit-slider-runnable-track]:bg-transparent [&::-moz-range-track]:h-2 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-transparent"
                       }`}
                     />
                     <span
