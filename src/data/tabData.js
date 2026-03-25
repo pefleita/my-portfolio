@@ -22,6 +22,7 @@ import {
   FaShieldAlt,
   FaChartLine,
   FaSearch,
+  FaChalkboardTeacher,
 } from "react-icons/fa";
 import {
   BsAward,
@@ -30,8 +31,14 @@ import {
   BsQuote,
   BsInfoCircle,
 } from "react-icons/bs";
-import { GiAchievement } from "react-icons/gi";
-import { MdRecommend, MdVerified } from "react-icons/md";
+import { GiAchievement, GiTeacher } from "react-icons/gi";
+import { MdOutlineRecommend } from "react-icons/md";
+
+/** 展示为 Prof. Lastname；数据中可写可不写 Prof. 前缀 */
+function profDisplayName(name) {
+  const raw = name.replace(/^Prof\.\s*/i, "").trim();
+  return raw ? `Prof. ${raw}` : "";
+}
 
 const cardStyle = (isDarkMode) => `
   p-4 rounded-lg
@@ -90,8 +97,8 @@ const TabDataContent = () => {
       title: "Education",
       id: "education",
       content: (
-        <div className="flex flex-col items-center justify-center w-full max-w-2xl mx-auto px-4 sm:px-6">
-          <div className="relative group w-full flex justify-center mb-8">
+        <div className="flex flex-col items-center justify-start w-full max-w-2xl mx-auto px-4 sm:px-6">
+          <div className="relative group w-full flex justify-center mb-4 sm:mb-5">
             <Image
               src={
                 isDarkMode
@@ -106,12 +113,12 @@ const TabDataContent = () => {
             />
           </div>
 
-          <div className="w-full space-y-2" role="list">
+          <div className="w-full flex flex-col gap-2" role="list">
             {educationData.map((edu, index) => (
               <div
                 key={index}
                 className={`${cardStyle(
-                  isDarkMode
+                  isDarkMode,
                 )} transform transition-all duration-300 hover:translate-x-2 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:transform-none`}
                 role="listitem"
               >
@@ -232,13 +239,16 @@ const TabDataContent = () => {
                             {category === "Software Engineering" && (
                               <FaCode className="text-xs" />
                             )}
+                            {category === "Statistics" && (
+                              <FaChartLine className="text-xs" />
+                            )}
                             {category}
                           </h4>
                           <div className="grid grid-cols-1 gap-0">
                             {courses.map((course, courseIdx) => (
                               <div
                                 key={courseIdx}
-                                className={`text-xs py-0 px-2 rounded relative
+                                className={`text-xs py-0 px-2 rounded relative w-full min-w-0
                                 ${
                                   isDarkMode
                                     ? "bg-[#232930] text-gray-300"
@@ -255,7 +265,7 @@ const TabDataContent = () => {
                               >
                                 {typeof course === "string" ? (
                                   course
-                                ) : (
+                                ) : course.achievement ? (
                                   <div>
                                     <div className="flex justify-between items-center">
                                       <span>{course.name}</span>
@@ -272,12 +282,54 @@ const TabDataContent = () => {
                                       </span>
                                     </div>
                                   </div>
+                                ) : (
+                                  <div className="w-full min-w-0 leading-tight">
+                                    <span className="align-middle">{course.name}</span>
+                                    {course.instructor && (
+                                      <>
+                                        {" "}
+                                        <span
+                                          className={`inline-flex max-w-full align-middle items-center gap-1 rounded border px-1.5 py-0 leading-none ${
+                                          isDarkMode
+                                            ? "border-[#30363d]/90 bg-[#0d1117]/70"
+                                            : "border-[#d0d7de] bg-white/50"
+                                        }`}
+                                      >
+                                        <FaChalkboardTeacher
+                                          className={`h-2.5 w-2.5 shrink-0 translate-y-px ${
+                                            isDarkMode
+                                              ? "text-[#79c0ff]"
+                                              : "text-[#0969da]"
+                                          }`}
+                                          aria-hidden
+                                        />
+                                        <a
+                                          href={course.instructor.url}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className={`min-w-0 truncate text-xs font-medium leading-tight underline decoration-1 underline-offset-1 hover:opacity-85 ${
+                                            isDarkMode
+                                              ? "text-[#58a6ff]"
+                                              : "text-[#0969da]"
+                                          }`}
+                                          title={profDisplayName(
+                                            course.instructor.name,
+                                          )}
+                                        >
+                                          {profDisplayName(
+                                            course.instructor.name,
+                                          )}
+                                        </a>
+                                      </span>
+                                      </>
+                                    )}
+                                  </div>
                                 )}
                               </div>
                             ))}
                           </div>
                         </div>
-                      )
+                      ),
                     )}
                   </div>
                 </div>
@@ -319,7 +371,7 @@ const TabDataContent = () => {
                               : "text-[#24292f] group-hover:text-[#0969da]"
                           }`}
                         >
-                          Non CS Courses
+                          Non ComSci Courses
                         </h4>
                         <p
                           className={`text-xs mt-1 transition-colors duration-200
@@ -410,7 +462,7 @@ const TabDataContent = () => {
                                 ))}
                               </div>
                             </div>
-                          )
+                          ),
                         )}
                       </div>
                     )}
@@ -420,18 +472,18 @@ const TabDataContent = () => {
                 {edu.teachingExperience && (
                   <div className="mt-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <GiAchievement
-                        className={`text-sm ${
-                          isDarkMode ? "text-gray-300" : "text-[#586e75]"
+                      <GiTeacher
+                        className={`text-xl ${
+                          isDarkMode ? "text-[#58a6ff]" : "text-[#2075c7]"
                         }`}
                       />
-                      <h4
-                        className={`text-sm font-semibold
-                        ${isDarkMode ? "text-gray-300" : "text-[#586e75]"}`}
+                      <h3
+                        className={`text-lg font-bold
+                        ${isDarkMode ? "text-white" : "text-[#002b36]"}`}
                         id={`teaching-${index}`}
                       >
                         Teaching Experience
-                      </h4>
+                      </h3>
                     </div>
                     <div
                       className="grid grid-cols-1 gap-0.5 pl-6"
@@ -466,8 +518,12 @@ const TabDataContent = () => {
                                     <BsInfoCircle className="text-xs text-blue-500 opacity-60" />
                                   )}
                                   {exp.recommendation && (
-                                    <MdVerified
-                                      className="text-xs text-green-500"
+                                    <MdOutlineRecommend
+                                      className={`text-xs ${
+                                        isDarkMode
+                                          ? "text-[#58a6ff]"
+                                          : "text-[#0969da]"
+                                      }`}
                                       title="有教授推荐信"
                                     />
                                   )}
@@ -554,7 +610,7 @@ const TabDataContent = () => {
                                       }
                                     `}
                                     >
-                                      <MdRecommend className="text-lg" />
+                                      <MdOutlineRecommend className="text-lg" />
                                       Professor Recommendation
                                     </div>
                                     <div
