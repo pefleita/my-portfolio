@@ -145,9 +145,22 @@ export const educationData = [
     ],
     teachingExperience: [
       {
+        course: "CS 130 - Software Engineering",
+        role: "Teaching Assistant",
+        period: "Winter 2026",
+        professor: "Prof. Tobias Durschmid & Prof. Miryung Kim",
+        responsibilities: RESPONSIBILITIES.TA,
+        details: [
+          "Organized and led discussion sections for a software-engineering course with substantial coordination across sections",
+          "Mentored 47 students on quarter-long group projects, coaching standards for code design patterns, Git practice, and team collaboration norms",
+          "Reviewed students' weekly project presentations as evaluator, provided actionable feedback, and guided teams through iterative improvements",
+          "Authored homework and exam questions, prepared exams, proctored, and graded assessments",
+        ],
+      },
+      {
         course: "CS 180 - Algorithms and Complexity",
         role: "Reader",
-        period: "Fall2025",
+        period: "Fall 2025",
         professor: "Prof. Majid Sarrafzadeh",
         responsibilities: RESPONSIBILITIES.READER,
         details: [
@@ -252,7 +265,7 @@ export const educationData = [
     ].map((exp) => {
       if (!validateTeachingExperience(exp)) {
         console.warn(
-          `Invalid teaching experience data: ${JSON.stringify(exp)}`
+          `Invalid teaching experience data: ${JSON.stringify(exp)}`,
         );
       }
       return exp;

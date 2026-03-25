@@ -111,7 +111,7 @@ const TabDataContent = () => {
               <div
                 key={index}
                 className={`${cardStyle(
-                  isDarkMode
+                  isDarkMode,
                 )} transform transition-all duration-300 hover:translate-x-2 hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:transform-none`}
                 role="listitem"
               >
@@ -277,7 +277,7 @@ const TabDataContent = () => {
                             ))}
                           </div>
                         </div>
-                      )
+                      ),
                     )}
                   </div>
                 </div>
@@ -319,7 +319,7 @@ const TabDataContent = () => {
                               : "text-[#24292f] group-hover:text-[#0969da]"
                           }`}
                         >
-                          Non CS Courses
+                          Non ComSci Courses
                         </h4>
                         <p
                           className={`text-xs mt-1 transition-colors duration-200
@@ -410,7 +410,7 @@ const TabDataContent = () => {
                                 ))}
                               </div>
                             </div>
-                          )
+                          ),
                         )}
                       </div>
                     )}
