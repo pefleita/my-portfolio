@@ -27,11 +27,29 @@ export const educationData = [
         "EC ENGR 219 - Large-Scale Data Mining",
       ],
       "Machine Learning & AI": [
-        "CS 269 - Deformable Models in Computer Vision",
-        "EC ENGR 232E - Large Scale Social Networks",
+        "CS 269 - Deformable Models in Computer Vision ",
+        {
+          name: "CS 269 (Sem 1) - Recent Advances in Interactive Robot Learning",
+          instructor: {
+            name: "Yuchen Cui",
+            url: "https://yuchencui.cc/",
+          },
+        },
+        {
+          name: "CS 269 (Sem 2) - Artificial Intelligence Safety and Mechanistic Interpretability",
+          instructor: {
+            name: "Saadia Gabriel",
+            url: "https://samueli.ucla.edu/people/67993/",
+          },
+        },
+        "EC ENGR 232E - Large Scale Social Networks ",
       ],
       "Systems & Architecture": ["CS 251A - Advanced Computer Architecture "],
       "Software Engineering": ["CS 230 - Software Engineering (Graduate) "],
+      Statistics: [
+        "STAT 202A - Stats Programming ",
+        "STAT M243 - Logic, Causation, and Probability ",
+      ],
       "IoT & Emerging Technologies": ["CS 215 - Internet of Things"],
       "Research & Seminars": [
         "CS 201 - Computer Science Seminar",
