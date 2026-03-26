@@ -1,9 +1,20 @@
 "use client";
-import { useState, useEffect, useCallback, memo } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+  memo,
+} from "react";
+import { usePathname } from "next/navigation";
 import "../styles/cursor.css";
 
+/** 跨路由/重挂载保留指针位置，避免 App Router 切换后光标回到 (0,0) */
+let lastPointerClient = { x: 0, y: 0 };
+
 const CustomCursor = () => {
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const pathname = usePathname();
+  const [position, setPosition] = useState(() => ({ ...lastPointerClient }));
   const [cursorType, setCursorType] = useState("");
   const [isVisible, setIsVisible] = useState(false);
 
@@ -12,7 +23,8 @@ const CustomCursor = () => {
     // Use requestAnimationFrame to optimize rendering performance
     requestAnimationFrame(() => {
       const { clientX, clientY } = e;
-      setPosition({ x: clientX, y: clientY });
+      lastPointerClient = { x: clientX, y: clientY };
+      setPosition(lastPointerClient);
 
       // Check element type under cursor and set appropriate cursor style
       const target = e.target;
@@ -63,8 +75,9 @@ const CustomCursor = () => {
     };
   }, [updatePosition, handleMouseEnter, handleMouseLeave]);
 
-  // Don't render if not visible
-  if (!isVisible) return null;
+  useLayoutEffect(() => {
+    setPosition({ ...lastPointerClient });
+  }, [pathname]);
 
   return (
     <div
@@ -72,6 +85,7 @@ const CustomCursor = () => {
       style={{
         transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
         opacity: isVisible ? 1 : 0,
+        visibility: isVisible ? "visible" : "hidden",
         willChange: "transform",
       }}
       aria-hidden="true"
