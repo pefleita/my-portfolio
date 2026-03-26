@@ -1,3 +1,2 @@
 "use client";
-import MusicPlayer from './MusicPlayer/index';
-export default MusicPlayer; 
+export { MusicPlayerProvider } from "./MusicPlayer/index";
