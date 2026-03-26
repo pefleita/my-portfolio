@@ -14,7 +14,6 @@ const AboutSection = () => {
   const [tab, setTab] = useState("experience");
   const [isPending, startTransition] = useTransition();
   const { isDarkMode } = useTheme();
-  const TAB_DATA = TabDataContent();
 
   const handleTabChange = (id) => {
     startTransition(() => {
@@ -162,7 +161,7 @@ const AboutSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          {TAB_DATA.find((t) => t.id === tab)?.content}
+          <TabDataContent activeTab={tab} />
         </motion.div>
       </div>
 
