@@ -54,7 +54,7 @@ const cardStyle = (isDarkMode) => `
   }
 `;
 
-const TabDataContent = () => {
+const TabDataContent = ({ activeTab }) => {
   const { isDarkMode } = useTheme();
   const [expandedNonCS, setExpandedNonCS] = useState({});
   const [expandedTeaching, setExpandedTeaching] = useState({});
@@ -805,7 +805,7 @@ const TabDataContent = () => {
     },
   ];
 
-  return TAB_DATA;
+  return TAB_DATA.find((t) => t.id === activeTab)?.content ?? null;
 };
 
 export default TabDataContent;
