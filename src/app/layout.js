@@ -2,7 +2,7 @@ import "./globals.css";
 import "react-resizable/css/styles.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import MusicPlayer from "@/components/music-player/MusicPlayer";
+import { MusicPlayerProvider } from "@/components/music-player/MusicPlayer";
 import { ThemeProvider } from "@/context/ThemeContext";
 import CustomCursor from "@/components/CustomCursor";
 
@@ -83,15 +83,16 @@ export default function RootLayout({ children }) {
         className="min-h-screen transition-all duration-300 font-sans"
       >
         <ThemeProvider>
-          <div className="flex flex-col min-h-screen relative bg-[#fdf6e3] dark:bg-[#002b36] transition-colors duration-300">
-            <Navbar />
-            <main className="flex-grow transition-colors duration-300">
-              {children}
-            </main>
-            <Footer />
-            <MusicPlayer />
-            <CustomCursor />
-          </div>
+          <MusicPlayerProvider>
+            <div className="flex flex-col min-h-screen relative bg-[#fdf6e3] dark:bg-[#002b36] transition-colors duration-300">
+              <Navbar />
+              <main className="flex-grow transition-colors duration-300">
+                {children}
+              </main>
+              <Footer />
+              <CustomCursor />
+            </div>
+          </MusicPlayerProvider>
         </ThemeProvider>
       </body>
     </html>
