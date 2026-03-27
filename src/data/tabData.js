@@ -783,7 +783,6 @@ const TabDataContent = ({ activeTab }) => {
                          ${isDarkMode ? "text-[#ADB7BE]" : "text-[#586e75]"}`}
           >
             <li>AWS Cloud Practitioner</li>
-            <li>Google Professional Cloud Developer</li>
           </ul>
         </div>
       ),
