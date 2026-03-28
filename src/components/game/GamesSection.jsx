@@ -23,12 +23,12 @@ export default function GamesSection() {
       aria-label="Games"
     >
       <p
-        className={`text-center text-sm sm:text-base max-w-xl mb-8 transition-colors duration-300
+        className={`text-center text-sm max-w-2xl mb-6 leading-relaxed transition-colors duration-300
           ${isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"}`}
       ></p>
       <ul
         ref={ref}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 md:gap-12 w-full max-w-[1200px]"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 w-full max-w-[1200px]"
       >
         {GAME_DATA.map((game, index) => (
           <motion.li

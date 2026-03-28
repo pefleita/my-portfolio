@@ -1,14 +1,20 @@
 "use client";
 import { useTheme } from '@/context/ThemeContext';
 
-const PageTitle = ({ title }) => {
+const PageTitle = ({ title, compact }) => {
   const { isDarkMode } = useTheme();
-  
+
+  const spacing = compact
+    ? "mt-4 sm:mt-5 mb-3 sm:mb-4 text-2xl sm:text-3xl"
+    : "mt-8 sm:mt-12 mb-8 sm:mb-12 text-3xl sm:text-4xl";
+
   return (
     <div className="container mx-auto px-4">
-      <h2 className={`text-center text-3xl sm:text-4xl font-bold transition-colors duration-300
-                    mt-8 sm:mt-12 mb-8 sm:mb-12
-                    ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#002b36]'}`}>
+      <h2
+        className={`text-center font-bold transition-colors duration-300 ${spacing} ${
+          isDarkMode ? "text-[#93a1a1]" : "text-[#002b36]"
+        }`}
+      >
         {title}
       </h2>
     </div>

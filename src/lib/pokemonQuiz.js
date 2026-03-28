@@ -161,14 +161,25 @@ async function fetchRandomUniquePokemon(min, max, seenLowerNames) {
 export async function buildRoundChoices(min, max) {
   if (min > max) throw new Error("Invalid dex range.");
   const correct = await fetchRandomUniquePokemon(min, max, new Set());
-  const choices = [correct];
   const seen = new Set([correct.name.toLowerCase()]);
+  const wrong = [];
 
-  while (choices.length < 4) {
-    const p = await fetchRandomUniquePokemon(min, max, seen);
-    seen.add(p.name.toLowerCase());
-    choices.push(p);
+  while (wrong.length < 3) {
+    const need = 3 - wrong.length;
+    const batch = await Promise.all(
+      Array.from({ length: need }, () => fetchRandomUniquePokemon(min, max, seen)),
+    );
+    for (const p of batch) {
+      const k = p.name.toLowerCase();
+      if (!seen.has(k)) {
+        seen.add(k);
+        wrong.push(p);
+        if (wrong.length >= 3) break;
+      }
+    }
   }
+
+  const choices = [correct, ...wrong];
 
   for (let i = choices.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
