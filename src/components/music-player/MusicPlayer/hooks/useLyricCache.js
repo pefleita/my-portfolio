@@ -20,9 +20,7 @@ function parseLyric(lrc) {
     while ((match = timeExp.exec(line)) !== null) {
       const minutes = parseInt(match[1], 10);
       const seconds = parseInt(match[2], 10);
-      const milliseconds = match[3]
-        ? parseInt(match[3].padEnd(3, "0"), 10)
-        : 0;
+      const milliseconds = match[3] ? parseInt(match[3].padEnd(3, "0"), 10) : 0;
       const time = minutes * 60 + seconds + milliseconds / 1000;
       timeMatches.push(time);
     }
@@ -69,7 +67,9 @@ export const useLyricCache = () => {
 
     setLyricPendingById((p) => ({ ...p, [id]: true }));
     try {
-      const response = await fetch(`/api/netease/lyric?id=${encodeURIComponent(id)}`);
+      const response = await fetch(
+        `/api/netease/lyric?id=${encodeURIComponent(id)}`,
+      );
       if (!response.ok) throw new Error("获取歌词失败");
 
       const data = await response.json();
@@ -117,7 +117,7 @@ export const useLyricCache = () => {
       setCurrentTrackId(id);
       await fetchLyrics(id);
     },
-    [fetchLyrics]
+    [fetchLyrics],
   );
 
   // 获取当前加载的歌词
@@ -125,11 +125,9 @@ export const useLyricCache = () => {
     (trackId) => {
       const id = lyricKey(trackId);
       if (!id) return { lyrics: [], translatedLyrics: [], songInfo: null };
-      return (
-        cache[id] || { lyrics: [], translatedLyrics: [], songInfo: null }
-      );
+      return cache[id] || { lyrics: [], translatedLyrics: [], songInfo: null };
     },
-    [cache]
+    [cache],
   );
 
   // 根据当前播放时间找到匹配的歌词索引
@@ -185,10 +183,13 @@ export const useLyricCache = () => {
     }
   }, []);
 
-  const hasCache = useCallback((trackId) => {
-    const id = lyricKey(trackId);
-    return id ? !!cache[id] : false;
-  }, [cache]);
+  const hasCache = useCallback(
+    (trackId) => {
+      const id = lyricKey(trackId);
+      return id ? !!cache[id] : false;
+    },
+    [cache],
+  );
 
   return {
     preloadLyrics,

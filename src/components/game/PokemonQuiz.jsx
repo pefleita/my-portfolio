@@ -99,12 +99,77 @@ function RoundProgress({ round, total, isDark }) {
   );
 }
 
+function QuizSkeleton({ isDark, reduceMotion }) {
+  const pulse = reduceMotion ? "" : "animate-pulse";
+  const block = (cls) =>
+    `${cls} rounded-lg ${
+      isDark ? "bg-[#073642]" : "bg-[#e8e4d9]"
+    } ${pulse}`;
+  return (
+    <div className="grid grid-cols-[minmax(88px,112px)_1fr] sm:grid-cols-[minmax(104px,128px)_1fr] gap-4">
+      <div>
+        <SectionLabel isDark={isDark}>Sprite</SectionLabel>
+        <div
+          className={`rounded-2xl p-3 flex items-center justify-center aspect-square max-h-[128px] ${
+            isDark
+              ? "bg-gradient-to-b from-[#073642] to-[#002b36] ring-1 ring-white/5"
+              : "bg-gradient-to-b from-white to-[#e8e4d9] ring-1 ring-[#002b36]/5 shadow-inner"
+          }`}
+        >
+          <div className={`${block("h-20 w-20")} rounded-xl`} />
+        </div>
+      </div>
+      <div className="min-w-0 space-y-3">
+        <div>
+          <SectionLabel isDark={isDark}>Types</SectionLabel>
+          <div className={block("h-4 w-3/4")} />
+        </div>
+        <div className="space-y-2">
+          <div className={block("h-3 w-full")} />
+          <div className={block("h-3 w-2/3")} />
+        </div>
+        <div>
+          <SectionLabel isDark={isDark}>Base stats</SectionLabel>
+          <div className="grid grid-cols-2 gap-3">
+            {STAT_ROWS.map(([statKey]) => (
+              <div key={statKey} className="space-y-1">
+                <div className={block("h-2.5 w-16")} />
+                <div className={block("h-2 w-full")} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="col-span-full mt-2">
+        <SectionLabel isDark={isDark}>Choose the Pokémon</SectionLabel>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
+          {[0, 1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className={`rounded-xl border-2 px-3 py-3 min-h-[4rem] ${
+                isDark
+                  ? "border-[#586e75]/60 bg-[#002b36]/40"
+                  : "border-[#93a1a1]/40 bg-white/40"
+              }`}
+            >
+              <div className={block("h-4 w-4/5")} />
+              <div className={`${block("h-3 w-3/5")} mt-2 ml-5`} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StatMeter({ label, value, max, color, isDark, reduceMotion }) {
   const pct = Math.min(100, Math.max(0, (value / max) * 100));
   return (
     <div className="space-y-1">
       <div className="flex justify-between items-baseline gap-2 text-[11px]">
-        <span className={`font-bold uppercase tracking-wide ${isDark ? "text-[#839496]" : "text-[#657b83]"}`}>
+        <span
+          className={`font-bold uppercase tracking-wide ${isDark ? "text-[#839496]" : "text-[#657b83]"}`}
+        >
           {label}
         </span>
         <span className="tabular-nums font-semibold opacity-90">{value}</span>
@@ -148,6 +213,7 @@ export default function PokemonQuiz() {
   const roundStartRef = useRef(0);
   const activeRangeRef = useRef({ min: 1, max: 151 });
   const loadingRef = useRef(false);
+  const abortRef = useRef(null);
   const phaseRef = useRef(phase);
   const revealedRef = useRef(revealed);
   const choicesRef = useRef(choices);
@@ -160,6 +226,7 @@ export default function PokemonQuiz() {
   choicesRef.current = choices;
 
   const [a11yMsg, setA11yMsg] = useState("");
+  const [copyFlash, setCopyFlash] = useState(false);
 
   const fadeProps = reduceMotion
     ? {}
@@ -169,40 +236,73 @@ export default function PokemonQuiz() {
         transition: { duration: 0.28, ease: [0.25, 0.46, 0.45, 0.94] },
       };
 
+  const runBuildAndApply = useCallback(async (signal) => {
+    const { min, max } = activeRangeRef.current;
+    const data = await buildRoundChoices(min, max, signal);
+    if (signal.aborted) return;
+    setChoices(data.choices);
+    setCorrectIndex(data.correctIndex);
+    roundStartRef.current =
+      typeof performance !== "undefined" ? performance.now() : Date.now();
+    setPhase("playing");
+  }, []);
+
   const loadRound = useCallback(async () => {
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+    const { signal } = ac;
     setLoading(true);
     setError(null);
     setRevealed(null);
+    setPhase("loadingRound");
     try {
-      const { min, max } = activeRangeRef.current;
-      const data = await buildRoundChoices(min, max);
-      setChoices(data.choices);
-      setCorrectIndex(data.correctIndex);
-      roundStartRef.current = typeof performance !== "undefined" ? performance.now() : Date.now();
-      setPhase("playing");
+      await runBuildAndApply(signal);
+      if (abortRef.current !== ac) return;
     } catch (e) {
+      if (e?.name === "AbortError" || signal.aborted) return;
       setError(e?.message || "Failed to load Pokémon. Try again.");
       setPhase("intro");
     } finally {
-      setLoading(false);
+      if (abortRef.current === ac) {
+        setLoading(false);
+        abortRef.current = null;
+      }
     }
-  }, []);
+  }, [runBuildAndApply]);
 
   const startGame = useCallback(async () => {
+    abortRef.current?.abort();
+    const ac = new AbortController();
+    abortRef.current = ac;
+    const { signal } = ac;
     setError(null);
     setLoading(true);
+    setScore(0);
+    setRound(1);
+    setPhase("loadingRound");
+    setChoices([]);
     try {
-      const range = await resolveGenerationRange(generationId);
+      const range = await resolveGenerationRange(generationId, signal);
+      if (signal.aborted || abortRef.current !== ac) return;
       activeRangeRef.current = { min: range.min, max: range.max };
-      setScore(0);
-      setRound(1);
-      await loadRound();
+      await runBuildAndApply(signal);
+      if (signal.aborted || abortRef.current !== ac) return;
     } catch (e) {
+      if (e?.name === "AbortError" || signal.aborted) return;
       setError(e?.message || "Failed to start. Check your connection.");
       setPhase("intro");
-      setLoading(false);
+    } finally {
+      if (abortRef.current === ac) {
+        setLoading(false);
+        abortRef.current = null;
+      }
     }
-  }, [generationId, loadRound]);
+  }, [generationId, runBuildAndApply]);
+
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
 
   const pickAnswer = (index) => {
     if (phase !== "playing" || revealed !== null) return;
@@ -282,9 +382,40 @@ export default function PokemonQuiz() {
   }, []);
 
   const rating =
-    phase === "complete"
-      ? getPerformanceRating(score, TOTAL_ROUNDS)
-      : null;
+    phase === "complete" ? getPerformanceRating(score, TOTAL_ROUNDS) : null;
+
+  const shareSummaryText =
+    rating != null
+      ? `Pokémon Quiz · ${score} 分 · ${TOTAL_ROUNDS} 回合 · ${rating.title}\n${rating.msg}`
+      : "";
+
+  const copyFinalScore = useCallback(async () => {
+    if (!rating) return;
+    const text = `Pokémon Quiz\n本局得分：${score}（${TOTAL_ROUNDS} 回合）\n${rating.title}\n${rating.msg}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyFlash(true);
+      window.setTimeout(() => setCopyFlash(false), 2000);
+    } catch {
+      setA11yMsg("Could not copy to clipboard.");
+    }
+  }, [rating, score]);
+
+  const shareFinalScore = useCallback(async () => {
+    if (!rating || shareSummaryText === "") return;
+    if (typeof navigator === "undefined" || !navigator.share) return;
+    try {
+      await navigator.share({
+        title: "Pokémon Quiz",
+        text: shareSummaryText,
+      });
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+    }
+  }, [rating, shareSummaryText]);
+
+  const canWebShare =
+    typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   useEffect(() => {
     if (phase === "feedback" && revealed) {
@@ -331,7 +462,9 @@ export default function PokemonQuiz() {
                 aria-hidden
                 style={{
                   background: isDark ? "#073642" : "#eee8d5",
-                  boxShadow: isDark ? "inset 0 1px 0 rgba(255,255,255,.06)" : "inset 0 1px 0 rgba(0,0,0,.06)",
+                  boxShadow: isDark
+                    ? "inset 0 1px 0 rgba(255,255,255,.06)"
+                    : "inset 0 1px 0 rgba(0,0,0,.06)",
                 }}
               >
                 ⚡
@@ -342,9 +475,12 @@ export default function PokemonQuiz() {
                 >
                   Pokémon Quiz Challenge
                 </h3>
-                <p className={`text-sm mt-1 leading-relaxed ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}>
-                  PokéAPI-powered guesses. Options show English, 日本語, and 中文 together. Choose your dex range,
-                  then answer {TOTAL_ROUNDS} rounds as fast as you can for speed bonus.
+                <p
+                  className={`text-sm mt-1 leading-relaxed ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}
+                >
+                  PokéAPI-powered guesses. Options show English, 日本語, and
+                  中文 together. Choose your dex range, then answer{" "}
+                  {TOTAL_ROUNDS} rounds as fast as you can for speed bonus.
                 </p>
               </div>
             </div>
@@ -360,10 +496,14 @@ export default function PokemonQuiz() {
                     ✓
                   </span>
                   <span>
-                    <strong className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}>Score:</strong> +{BASE_SCORE}{" "}
-                    per correct answer, up to +
-                    {Math.max(...SPEED_THRESHOLDS.map((x) => x[1]))} speed bonus; wrong answers earn +
-                    {CONSOLATION_SCORE} consolation.
+                    <strong
+                      className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}
+                    >
+                      Score:
+                    </strong>{" "}
+                    +{BASE_SCORE} per correct answer, up to +
+                    {Math.max(...SPEED_THRESHOLDS.map((x) => x[1]))} speed
+                    bonus; wrong answers earn +{CONSOLATION_SCORE} consolation.
                   </span>
                 </li>
               </ul>
@@ -413,12 +553,10 @@ export default function PokemonQuiz() {
         )}
       </AnimatePresence>
 
-      {(phase === "playing" || phase === "feedback") && mon && (
-        <motion.div
-          key={`play-${round}`}
-          {...fadeProps}
-          className="space-y-3"
-        >
+      {(phase === "playing" ||
+        phase === "feedback" ||
+        phase === "loadingRound") && (
+        <motion.div key={`play-${round}`} {...fadeProps} className="space-y-3">
           <div
             className={`rounded-2xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3 ${
               isDark
@@ -427,24 +565,40 @@ export default function PokemonQuiz() {
             }`}
           >
             <div className="flex-1 min-w-0">
-              <p className={`text-xs font-medium mb-2 ${isDark ? "text-[#839496]" : "text-[#657b83]"}`}>
+              <p
+                className={`text-xs font-medium mb-2 ${isDark ? "text-[#839496]" : "text-[#657b83]"}`}
+              >
                 Progress
               </p>
-              <RoundProgress round={round} total={TOTAL_ROUNDS} isDark={isDark} />
+              <RoundProgress
+                round={round}
+                total={TOTAL_ROUNDS}
+                isDark={isDark}
+              />
             </div>
             <div
               className={`shrink-0 text-right sm:text-left sm:pl-4 sm:border-l ${
                 isDark ? "sm:border-[#586e75]/50" : "sm:border-[#93a1a1]/50"
               }`}
             >
-              <p className={`text-xs font-medium ${isDark ? "text-[#839496]" : "text-[#657b83]"}`}>Score</p>
-              <p className={`text-2xl font-bold tabular-nums ${isDark ? "text-[#eee8d5]" : "text-[#002b36]"}`}>
+              <p
+                className={`text-xs font-medium ${isDark ? "text-[#839496]" : "text-[#657b83]"}`}
+              >
+                Score
+              </p>
+              <p
+                className={`text-2xl font-bold tabular-nums ${isDark ? "text-[#eee8d5]" : "text-[#002b36]"}`}
+              >
                 {score}
               </p>
             </div>
           </div>
 
           <div className={panelClass(isDark)}>
+            {phase === "loadingRound" ? (
+              <QuizSkeleton isDark={isDark} reduceMotion={reduceMotion} />
+            ) : mon ? (
+            <>
             <div className="grid grid-cols-[minmax(88px,112px)_1fr] sm:grid-cols-[minmax(104px,128px)_1fr] gap-4">
               <div>
                 <SectionLabel isDark={isDark}>Sprite</SectionLabel>
@@ -472,19 +626,35 @@ export default function PokemonQuiz() {
               <div className="min-w-0 space-y-3">
                 <div>
                   <SectionLabel isDark={isDark}>Types</SectionLabel>
-                  <p className="text-sm leading-snug break-words">{typesLine(mon.types)}</p>
+                  <p className="text-sm leading-snug break-words">
+                    {typesLine(mon.types)}
+                  </p>
                 </div>
-                <div className={`text-sm leading-relaxed ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}>
-                  <span className={isDark ? "text-[#657b83]" : "text-[#93a1a1]"}>Size</span>{" "}
-                  <strong className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}>
+                <div
+                  className={`text-sm leading-relaxed ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}
+                >
+                  <span
+                    className={isDark ? "text-[#657b83]" : "text-[#93a1a1]"}
+                  >
+                    Size
+                  </span>{" "}
+                  <strong
+                    className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}
+                  >
                     {mon.height / 10} m
                   </strong>
                   {" · "}
-                  <strong className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}>
+                  <strong
+                    className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}
+                  >
                     {mon.weight / 10} kg
                   </strong>
                   <br />
-                  <span className={isDark ? "text-[#657b83]" : "text-[#93a1a1]"}>Abilities</span>{" "}
+                  <span
+                    className={isDark ? "text-[#657b83]" : "text-[#93a1a1]"}
+                  >
+                    Abilities
+                  </span>{" "}
                   {mon.abilities.map((a) => titleCaseName(a)).join(", ")}
                 </div>
                 <div>
@@ -513,9 +683,10 @@ export default function PokemonQuiz() {
               <p
                 className={`text-[11px] mb-2.5 leading-snug ${isDark ? "text-[#657b83]" : "text-[#93a1a1]"}`}
               >
-                Keys <kbd className={kbdShell}>1</kbd>–<kbd className={kbdShell}>4</kbd> to select ·{" "}
-                <kbd className={kbdShell}>Enter</kbd> or <kbd className={kbdShell}>Space</kbd> after
-                feedback to continue
+                Keys <kbd className={kbdShell}>1</kbd>–
+                <kbd className={kbdShell}>4</kbd> to select ·{" "}
+                <kbd className={kbdShell}>Enter</kbd> or{" "}
+                <kbd className={kbdShell}>Space</kbd> after feedback to continue
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {choices.map((c, i) => {
@@ -532,7 +703,11 @@ export default function PokemonQuiz() {
                       type="button"
                       disabled={phase === "feedback"}
                       onClick={() => pickAnswer(i)}
-                      whileTap={reduceMotion || phase === "feedback" ? undefined : { scale: 0.98 }}
+                      whileTap={
+                        reduceMotion || phase === "feedback"
+                          ? undefined
+                          : { scale: 0.98 }
+                      }
                       className={`text-left rounded-xl border-2 px-3 py-3 min-h-[4rem] transition-colors duration-200 ${focusRing} ${
                         showCorrect
                           ? isDark
@@ -548,8 +723,12 @@ export default function PokemonQuiz() {
                       } ${phase === "feedback" ? "cursor-default" : "cursor-pointer"}`}
                       aria-label={`Option ${i + 1}: ${titleCaseName(c.name)}`}
                     >
-                      <span className="font-mono text-[11px] opacity-60 mr-1.5">{i + 1}.</span>
-                      <span className={`font-semibold text-sm ${isDark ? "text-[#fdf6e3]" : "text-[#002b36]"}`}>
+                      <span className="font-mono text-[11px] opacity-60 mr-1.5">
+                        {i + 1}.
+                      </span>
+                      <span
+                        className={`font-semibold text-sm ${isDark ? "text-[#fdf6e3]" : "text-[#002b36]"}`}
+                      >
                         {titleCaseName(c.name)}
                       </span>
                       <span
@@ -569,20 +748,31 @@ export default function PokemonQuiz() {
                     initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.22, ease: [0.25, 0.46, 0.45, 0.94] }}
+                    transition={{
+                      duration: 0.22,
+                      ease: [0.25, 0.46, 0.45, 0.94],
+                    }}
                     className={`mt-5 pt-5 border-t ${isDark ? "border-[#586e75]/50" : "border-[#93a1a1]/50"}`}
                   >
                     <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                       <div className="text-sm min-w-0 space-y-2">
                         {revealed.correct ? (
                           <>
-                            <p className={`font-bold text-base ${isDark ? "text-[#2aa198]" : "text-[#2075c7]"}`}>
+                            <p
+                              className={`font-bold text-base ${isDark ? "text-[#2aa198]" : "text-[#2075c7]"}`}
+                            >
                               Nice! +{revealed.points} points
                             </p>
-                            <p className={isDark ? "text-[#93a1a1]" : "text-[#586e75]"}>
+                            <p
+                              className={
+                                isDark ? "text-[#93a1a1]" : "text-[#586e75]"
+                              }
+                            >
                               Base +{BASE_SCORE}, speed +{revealed.bonus} ·{" "}
-                              <span className="font-medium">{revealed.speedLabel}</span> ·{" "}
-                              {revealed.seconds.toFixed(1)}s
+                              <span className="font-medium">
+                                {revealed.speedLabel}
+                              </span>{" "}
+                              · {revealed.seconds.toFixed(1)}s
                             </p>
                             <p className="text-xs opacity-90 truncate">
                               {formatMultilingual(
@@ -594,11 +784,19 @@ export default function PokemonQuiz() {
                           </>
                         ) : (
                           <>
-                            <p className={`font-bold text-base ${isDark ? "text-[#cb4b16]" : "text-[#cb4b16]"}`}>
+                            <p
+                              className={`font-bold text-base ${isDark ? "text-[#cb4b16]" : "text-[#cb4b16]"}`}
+                            >
                               Not quite · +{CONSOLATION_SCORE} consolation
                             </p>
                             <p className="text-xs sm:text-sm">
-                              <span className={isDark ? "text-[#657b83]" : "text-[#93a1a1]"}>Answer: </span>
+                              <span
+                                className={
+                                  isDark ? "text-[#657b83]" : "text-[#93a1a1]"
+                                }
+                              >
+                                Answer:{" "}
+                              </span>
                               {formatMultilingual(
                                 revealed.correctMon.name,
                                 revealed.correctMon.nameJa,
@@ -620,6 +818,8 @@ export default function PokemonQuiz() {
                 )}
               </AnimatePresence>
             </div>
+            </>
+            ) : null}
           </div>
         </motion.div>
       )}
@@ -633,7 +833,9 @@ export default function PokemonQuiz() {
           <div className="flex flex-col sm:flex-row sm:items-center gap-6">
             <div
               className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl text-3xl ${
-                isDark ? "bg-[#073642] shadow-inner" : "bg-[#eee8d5] shadow-inner"
+                isDark
+                  ? "bg-[#073642] shadow-inner"
+                  : "bg-[#eee8d5] shadow-inner"
               }`}
               aria-hidden
             >
@@ -646,20 +848,48 @@ export default function PokemonQuiz() {
                 Run complete
               </h3>
               <p className="text-lg font-semibold mt-1 tabular-nums">
-                <span className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}>{score}</span>
-                <span className={`text-sm font-normal ml-2 ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}>
+                <span className={isDark ? "text-[#eee8d5]" : "text-[#002b36]"}>
+                  {score}
+                </span>
+                <span
+                  className={`text-sm font-normal ml-2 ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}
+                >
                   points · {(score / TOTAL_ROUNDS).toFixed(1)} avg / round
                 </span>
               </p>
-              <p className={`text-base font-bold mt-2 ${isDark ? "text-[#2aa198]" : "text-[#2075c7]"}`}>
+              <p
+                className={`text-base font-bold mt-2 ${isDark ? "text-[#2aa198]" : "text-[#2075c7]"}`}
+              >
                 {rating.title}
               </p>
-              <p className={`text-sm mt-1 leading-relaxed ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}>
+              <p
+                className={`text-sm mt-1 leading-relaxed ${isDark ? "text-[#93a1a1]" : "text-[#586e75]"}`}
+              >
                 {rating.msg}
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:min-w-[10rem]">
-              <button type="button" className={btnClass(isDark, true)} onClick={startGame}>
+              <button
+                type="button"
+                className={btnClass(isDark, false)}
+                onClick={copyFinalScore}
+              >
+                {copyFlash ? "已复制" : "复制本局分数"}
+              </button>
+              {canWebShare && (
+                <button
+                  type="button"
+                  className={btnClass(isDark, false)}
+                  onClick={shareFinalScore}
+                >
+                  分享本局结果
+                </button>
+              )}
+              <button
+                type="button"
+                className={btnClass(isDark, true)}
+                onClick={startGame}
+              >
                 Play again
               </button>
               <Link
@@ -674,6 +904,27 @@ export default function PokemonQuiz() {
           </div>
         </motion.div>
       )}
+
+      <p
+        className={`mt-6 text-center text-[11px] leading-relaxed max-w-2xl mx-auto ${
+          isDark ? "text-[#657b83]" : "text-[#93a1a1]"
+        }`}
+      >
+        Unofficial fan project. Names and Pokédex data are from{" "}
+        <a
+          href="https://pokeapi.co"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`underline underline-offset-2 ${
+            isDark
+              ? "text-[#93a1a1] hover:text-[#eee8d5]"
+              : "text-[#586e75] hover:text-[#002b36]"
+          }`}
+        >
+          PokéAPI
+        </a>
+        . Not affiliated with The Pokémon Company.
+      </p>
     </div>
   );
 }

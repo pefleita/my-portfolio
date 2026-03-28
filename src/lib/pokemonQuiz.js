@@ -23,18 +23,19 @@ export const GENERATION_OPTIONS = [
   { id: "9", label: "Gen 9 — Paldea+", min: 906, max: null },
 ];
 
-export async function fetchJson(url) {
-  const res = await fetch(url);
+export async function fetchJson(url, signal) {
+  const res = await fetch(url, signal ? { signal } : undefined);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
 let cachedNationalMax = null;
 
-export async function getNationalDexMax() {
+export async function getNationalDexMax(signal) {
   if (cachedNationalMax != null) return cachedNationalMax;
   const data = await fetchJson(
     "https://pokeapi.co/api/v2/pokemon-species?limit=1",
+    signal,
   );
   if (typeof data.count !== "number" || data.count < 1) {
     throw new Error("Could not read national dex size from PokéAPI.");
@@ -43,8 +44,8 @@ export async function getNationalDexMax() {
   return cachedNationalMax;
 }
 
-export async function resolveGenerationRange(generationId) {
-  const national = await getNationalDexMax();
+export async function resolveGenerationRange(generationId, signal) {
+  const national = await getNationalDexMax(signal);
   const opt = GENERATION_OPTIONS.find((o) => o.id === generationId);
   if (!opt) {
     return {
@@ -128,9 +129,12 @@ export function parsePokemonPayload(data, speciesData) {
   };
 }
 
-export async function fetchPokemonById(id) {
-  const data = await fetchJson(`https://pokeapi.co/api/v2/pokemon/${id}`);
-  const speciesData = await fetchJson(data.species.url);
+export async function fetchPokemonById(id, signal) {
+  const data = await fetchJson(
+    `https://pokeapi.co/api/v2/pokemon/${id}`,
+    signal,
+  );
+  const speciesData = await fetchJson(data.species.url, signal);
   return parsePokemonPayload(data, speciesData);
 }
 
@@ -140,15 +144,19 @@ function randomNationalId(min, max) {
 
 const FETCH_SLOT_ATTEMPTS = 96;
 
-async function fetchRandomUniquePokemon(min, max, seenLowerNames) {
+async function fetchRandomUniquePokemon(min, max, seenLowerNames, signal) {
   for (let a = 0; a < FETCH_SLOT_ATTEMPTS; a++) {
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
     const id = randomNationalId(min, max);
     try {
-      const p = await fetchPokemonById(id);
+      const p = await fetchPokemonById(id, signal);
       const key = p.name.toLowerCase();
       if (seenLowerNames.has(key)) continue;
       return p;
-    } catch {
+    } catch (e) {
+      if (e?.name === "AbortError") throw e;
       continue;
     }
   }
@@ -158,16 +166,26 @@ async function fetchRandomUniquePokemon(min, max, seenLowerNames) {
 }
 
 /** 返回 { correct, choices, correctIndex }；min/max 为图鉴编号闭区间 */
-export async function buildRoundChoices(min, max) {
+export async function buildRoundChoices(min, max, signal) {
   if (min > max) throw new Error("Invalid dex range.");
-  const correct = await fetchRandomUniquePokemon(min, max, new Set());
+  const correct = await fetchRandomUniquePokemon(
+    min,
+    max,
+    new Set(),
+    signal,
+  );
   const seen = new Set([correct.name.toLowerCase()]);
   const wrong = [];
 
   while (wrong.length < 3) {
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
     const need = 3 - wrong.length;
     const batch = await Promise.all(
-      Array.from({ length: need }, () => fetchRandomUniquePokemon(min, max, seen)),
+      Array.from({ length: need }, () =>
+        fetchRandomUniquePokemon(min, max, seen, signal),
+      ),
     );
     for (const p of batch) {
       const k = p.name.toLowerCase();

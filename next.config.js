@@ -101,10 +101,6 @@ const nextConfig = {
       },
     ];
   },
-  onDemandEntries: {
-    maxInactiveAge: 25 * 1000,
-    pagesBufferLength: 5,
-  },
   poweredByHeader: false,
   cacheMaxMemorySize: 50,
 };

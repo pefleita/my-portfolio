@@ -202,9 +202,7 @@ const LyricView = ({
                 <div className="flex items-center gap-3">
                   <div
                     className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 bg-transparent ${
-                      isDarkMode
-                        ? "border-[#586e75]/45"
-                        : "border-[#93a1a1]/45"
+                      isDarkMode ? "border-[#586e75]/45" : "border-[#93a1a1]/45"
                     }`}
                     title="背景封面模糊强度"
                   >
