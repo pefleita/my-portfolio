@@ -10,6 +10,15 @@ const GAME_DATA = [
     playUrl: "/game/pokemon-quiz",
     gitUrl: "https://github.com/Rickyoung221/Pokemon-guest-quiz",
   },
+  {
+    id: "snake",
+    title: "Snake",
+    description:
+      "Classic 20×20 snake: eat food, grow your chain, avoid walls and yourself. Ported from a Vue side project into this site with the same Solarized-inspired look as the rest of the portfolio.",
+    image: "/images/games/snake.svg",
+    playUrl: "/game/snake",
+    gitUrl: "https://github.com/Rickyoung221/vue-snake-game",
+  },
 ];
 
 export default GAME_DATA;
