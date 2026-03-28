@@ -57,7 +57,7 @@ const AchievementsSection = () => {
                 />
                 {achievement.postfix}
               </h2>
-              <p className="text-[#ADB7BE] text-base">{achievement.metric}</p>
+              <p className="text-solarized-mist text-base">{achievement.metric}</p>
             </div>
           );
         })}

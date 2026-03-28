@@ -30,8 +30,8 @@ export default function Home() {
 
   return (
     <main
-      className={`flex min-h-screen flex-col ${
-        isDarkMode ? "bg-[#002b36]" : "bg-[#fdf6e3]"
+      className={`flex min-h-screen flex-col text-solarized-base01 dark:text-solarized-base1 ${
+        isDarkMode ? "bg-solarized-base03" : "bg-solarized-base3"
       }`}
     >
       <div className="container mx-auto px-4 sm:px-6 md:px-8 lg:px-12 py-4 mt-16 sm:mt-20 md:mt-24">

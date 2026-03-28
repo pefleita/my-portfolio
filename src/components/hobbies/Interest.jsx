@@ -250,7 +250,7 @@ const Interests = ({ containerRef }) => {
         relative 
         transition-colors 
         duration-300
-        ${isDarkMode ? 'bg-[#002b36]' : 'bg-[#fdf6e3]'}
+        ${isDarkMode ? 'bg-solarized-base03' : 'bg-solarized-base3'}
       `}
       style={{
         height: `${containerDimensions.height}px`,
@@ -266,8 +266,8 @@ const Interests = ({ containerRef }) => {
             text-xs
             rounded-md
             ${isDarkMode 
-              ? 'bg-[#073642] text-[#93a1a1] hover:bg-[#114454]' 
-              : 'bg-[#eee8d5] text-[#586e75] hover:bg-[#e0d6bc]'
+              ? 'bg-solarized-base02 text-solarized-base1 hover:bg-[#114454]' 
+              : 'bg-solarized-base2 text-solarized-base01 hover:bg-[#e0d6bc]'
             }
             transition-colors duration-200
           `}
@@ -288,7 +288,7 @@ const Interests = ({ containerRef }) => {
             onDrag={(e, data) => handleDrag(window.id, data)}
             position={window.position}
             onClose={() => handleClose(window.id)}
-            className={`${isDarkMode ? 'bg-[#073642] text-[#93a1a1]' : 'bg-[#eee8d5] text-[#586e75]'}`}
+            className={`${isDarkMode ? 'bg-solarized-base02 text-solarized-base1' : 'bg-solarized-base2 text-solarized-base01'}`}
           >
             <WindowContent id={window.id} />
           </DraggableWindow>

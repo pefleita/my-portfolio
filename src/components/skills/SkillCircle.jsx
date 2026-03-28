@@ -46,8 +46,8 @@ function SkillCircle() {
           key={radius}
           className={`absolute border ${
             isDarkMode
-              ? "border-[#586e75] border-opacity-40"
-              : "border-[#93a1a1] border-opacity-60"
+              ? "border-solarized-base01 border-opacity-40"
+              : "border-solarized-base1 border-opacity-60"
           } rounded-full`}
           style={{
             width: radius * 2,
@@ -63,8 +63,8 @@ function SkillCircle() {
       <motion.div
         className={`absolute w-[90%] h-[1px] ${
           isDarkMode
-            ? "bg-[#586e75] bg-opacity-40"
-            : "bg-[#93a1a1] bg-opacity-60"
+            ? "bg-solarized-base01 bg-opacity-40"
+            : "bg-solarized-base1 bg-opacity-60"
         }`}
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
@@ -73,8 +73,8 @@ function SkillCircle() {
       <motion.div
         className={`absolute w-[1px] h-[90%] ${
           isDarkMode
-            ? "bg-[#586e75] bg-opacity-40"
-            : "bg-[#93a1a1] bg-opacity-60"
+            ? "bg-solarized-base01 bg-opacity-40"
+            : "bg-solarized-base1 bg-opacity-60"
         }`}
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
@@ -85,8 +85,8 @@ function SkillCircle() {
       <motion.div
         className={`absolute w-[0.5px] h-[90%] origin-center rotate-45 ${
           isDarkMode
-            ? "bg-[#586e75] bg-opacity-20"
-            : "bg-[#93a1a1] bg-opacity-20"
+            ? "bg-solarized-base01 bg-opacity-20"
+            : "bg-solarized-base1 bg-opacity-20"
         }`}
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
@@ -95,8 +95,8 @@ function SkillCircle() {
       <motion.div
         className={`absolute w-[0.5px] h-[90%] origin-center -rotate-45 ${
           isDarkMode
-            ? "bg-[#586e75] bg-opacity-20"
-            : "bg-[#93a1a1] bg-opacity-20"
+            ? "bg-solarized-base01 bg-opacity-20"
+            : "bg-solarized-base1 bg-opacity-20"
         }`}
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
@@ -107,8 +107,8 @@ function SkillCircle() {
       <motion.div
         className={`absolute w-1.5 sm:w-2 h-1.5 sm:h-2 rounded-full ${
           isDarkMode
-            ? "bg-[#586e75] bg-opacity-60"
-            : "bg-[#93a1a1] bg-opacity-60"
+            ? "bg-solarized-base01 bg-opacity-60"
+            : "bg-solarized-base1 bg-opacity-60"
         }`}
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -124,7 +124,7 @@ function SkillCircle() {
       {/* 分类标签 - 移动端做更多适配 */}
       <motion.div
         className={`absolute bottom-2 xs:bottom-0 left-2 xs:left-0 text-xs xs:text-sm font-medium ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
         }`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -134,7 +134,7 @@ function SkillCircle() {
       </motion.div>
       <motion.div
         className={`absolute bottom-2 xs:bottom-0 right-2 xs:right-0 text-xs xs:text-sm font-medium ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
         }`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -144,7 +144,7 @@ function SkillCircle() {
       </motion.div>
       <motion.div
         className={`absolute top-2 xs:top-0 left-2 xs:left-0 text-xs xs:text-sm font-medium ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
         }`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -154,7 +154,7 @@ function SkillCircle() {
       </motion.div>
       <motion.div
         className={`absolute top-2 xs:top-0 right-2 xs:right-0 text-xs xs:text-sm font-medium ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
         }`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

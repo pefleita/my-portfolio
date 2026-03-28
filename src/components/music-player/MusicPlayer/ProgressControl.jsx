@@ -70,7 +70,7 @@ const ProgressControl = ({
       {/* Title with marquee animation */}
       <div
         className={`text-sm md:text-sm font-medium mb-0.5 text-center md:text-left relative overflow-hidden ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
         }`}
       >
         <div
@@ -96,7 +96,7 @@ const ProgressControl = ({
       {/* Artist information */}
       <div
         className={`text-xs mb-1 text-center md:text-left whitespace-nowrap overflow-hidden ${
-          isDarkMode ? "text-[#839496]" : "text-[#657b83]"
+          isDarkMode ? "text-solarized-base0" : "text-solarized-base00"
         }`}
       >
         {artist || "Unknown Artist"}
@@ -106,7 +106,7 @@ const ProgressControl = ({
       <div className="flex items-center space-x-1 md:space-x-2">
         <span
           className={`text-[10px] md:text-xs ${
-            isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+            isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
           }`}
         >
           {formatTime(currentTime)}
@@ -121,8 +121,8 @@ const ProgressControl = ({
             className={`w-full h-1.5 md:h-2 rounded-lg appearance-none cursor-pointer
                       ${
                         isDarkMode
-                          ? "bg-[#586e75] accent-[#93a1a1]"
-                          : "bg-[#93a1a1] accent-[#586e75]"
+                          ? "bg-solarized-base01 accent-solarized-base1"
+                          : "bg-solarized-base1 accent-solarized-base01"
                       }`}
             style={{
               background: isDarkMode
@@ -133,7 +133,7 @@ const ProgressControl = ({
         </div>
         <span
           className={`text-[10px] md:text-xs ${
-            isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+            isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
           }`}
         >
           {formatTime(duration || 0)}
@@ -147,13 +147,13 @@ const ProgressControl = ({
             onVolumeChange({ target: { value: volume === 0 ? 1 : 0 } })
           }
           className={`p-1 rounded-full hover:bg-opacity-20 transition-colors duration-300 ${
-            isDarkMode ? "hover:bg-[#586e75]" : "hover:bg-[#93a1a1]"
+            isDarkMode ? "hover:bg-solarized-base01" : "hover:bg-solarized-base1"
           }`}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             className={`h-4 w-4 ${
-              isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+              isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
             }`}
             fill="none"
             viewBox="0 0 24 24"

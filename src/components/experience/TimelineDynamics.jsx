@@ -104,7 +104,7 @@ function TimelineDynamics() {
     <div className="relative w-full overflow-visible px-4 sm:px-6 lg:px-8">
       <h3
         className={`text-xl sm:text-2xl font-medium text-center mb-6 sm:mb-8 transition-colors duration-300
-                    ${isDarkMode ? "text-[#93a1a1]" : "text-[#002b36]"}`}
+                    ${isDarkMode ? "text-solarized-base1" : "text-solarized-base03"}`}
       >
         My Timeline 🚀
       </h3>
@@ -141,15 +141,15 @@ function TimelineDynamics() {
           <div
             className={`relative w-full max-w-sm sm:max-w-md md:max-w-lg rounded-lg shadow-xl border overflow-hidden transform transition-all duration-300 ${
               isDarkMode
-                ? "bg-[#002b36] border-[#30363d]"
-                : "bg-white border-[#d0d7de]"
+                ? "bg-solarized-base03 border-solarized-ghBorder"
+                : "bg-white border-solarized-borderLight"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* 标题区域 */}
             <div
               className={`p-5 flex flex-col items-center ${
-                isDarkMode ? "text-[#e6edf3]" : "text-[#24292f]"
+                isDarkMode ? "text-solarized-ghWash" : "text-solarized-ghInk"
               }`}
             >
               <Image
@@ -162,14 +162,14 @@ function TimelineDynamics() {
               />
               <h3
                 className={`text-xl font-bold text-center ${
-                  isDarkMode ? "text-[#e6edf3]" : "text-[#24292f]"
+                  isDarkMode ? "text-solarized-ghWash" : "text-solarized-ghInk"
                 }`}
               >
                 {selectedMilestone.title}
               </h3>
               <h4
                 className={`text-sm mt-1 text-center ${
-                  isDarkMode ? "text-[#8b949e]" : "text-[#57606a]"
+                  isDarkMode ? "text-solarized-ghMuted" : "text-solarized-ghDim"
                 }`}
               >
                 {selectedMilestone.date}
@@ -178,7 +178,7 @@ function TimelineDynamics() {
               {/* 分隔线 */}
               <div
                 className={`w-full h-px my-4 ${
-                  isDarkMode ? "bg-[#30363d]" : "bg-[#d8dee4]"
+                  isDarkMode ? "bg-solarized-ghBorder" : "bg-[#d8dee4]"
                 }`}
               ></div>
 
@@ -186,7 +186,7 @@ function TimelineDynamics() {
               <div className="w-full">
                 <p
                   className={`text-sm ${
-                    isDarkMode ? "text-[#8b949e]" : "text-[#57606a]"
+                    isDarkMode ? "text-solarized-ghMuted" : "text-solarized-ghDim"
                   } whitespace-pre-line`}
                 >
                   {selectedMilestone.details ||
@@ -198,17 +198,17 @@ function TimelineDynamics() {
             {/* 按钮区域 */}
             <div
               className={`p-4 ${
-                isDarkMode ? "bg-[#073642]" : "bg-[#f6f8fa]"
+                isDarkMode ? "bg-solarized-base02" : "bg-solarized-cardWash"
               } border-t ${
-                isDarkMode ? "border-[#30363d]" : "border-[#d0d7de]"
+                isDarkMode ? "border-solarized-ghBorder" : "border-solarized-borderLight"
               }`}
             >
               <button
                 onClick={() => setSelectedMilestone(null)}
                 className={`px-4 py-2 text-base font-medium rounded-md w-full shadow-sm focus:outline-none focus:ring-2 transition-all duration-300 ${
                   isDarkMode
-                    ? "bg-[#268bd2] text-[#fdf6e3] hover:bg-[#2aa198] focus:ring-[#2aa198]"
-                    : "bg-[#268bd2] text-[#fdf6e3] hover:bg-[#2aa198] focus:ring-[#2aa198]"
+                    ? "bg-solarized-blue text-solarized-base3 hover:bg-solarized-cyan focus:ring-solarized-cyan"
+                    : "bg-solarized-blue text-solarized-base3 hover:bg-solarized-cyan focus:ring-solarized-cyan"
                 }`}
               >
                 Close
@@ -232,7 +232,7 @@ const TimelineItem = memo(({ item, index, onClick, isDarkMode, visible }) => {
         visible={visible}
         position={index % 2 === 0 ? "left" : "right"}
         date={item.date}
-        dateClassName={`${isDarkMode ? "text-[#93a1a1]" : "text-[#002b36]"} 
+        dateClassName={`${isDarkMode ? "text-solarized-base1" : "text-solarized-base03"} 
           transition-all duration-300 ease-in-out text-sm sm:text-base`}
         contentStyle={{
           background: isDarkMode ? "#073642" : "#fdf6e3",
@@ -267,8 +267,8 @@ const TimelineItem = memo(({ item, index, onClick, isDarkMode, visible }) => {
               isHovered
                 ? `ring-4 ring-opacity-50 ring-offset-2 ${
                     isDarkMode
-                      ? "ring-[#268bd2] ring-offset-[#002b36]"
-                      : "ring-[#2aa198] ring-offset-white"
+                      ? "ring-solarized-blue ring-offset-solarized-base03"
+                      : "ring-solarized-cyan ring-offset-white"
                   }`
                 : ""
             }`}
@@ -301,28 +301,28 @@ const TimelineItem = memo(({ item, index, onClick, isDarkMode, visible }) => {
         >
           <h3
             className={`text-base sm:text-lg font-semibold ${
-              isDarkMode ? "text-[#93a1a1]" : "text-[#002b36]"
+              isDarkMode ? "text-solarized-base1" : "text-solarized-base03"
             }`}
           >
             {item.title}
           </h3>
           <h4
             className={`text-xs sm:text-sm italic ${
-              isDarkMode ? "text-[#839496]" : "text-[#586e75]"
+              isDarkMode ? "text-solarized-base0" : "text-solarized-base01"
             }`}
           >
             {item.location}
           </h4>
           <p
             className={`text-xs sm:text-sm mt-2 leading-relaxed ${
-              isDarkMode ? "text-[#839496]" : "text-[#586e75]"
+              isDarkMode ? "text-solarized-base0" : "text-solarized-base01"
             }`}
           >
             {item.description}
           </p>
           <div
             className={`text-xs sm:text-sm font-semibold mt-4 ${
-              isDarkMode ? "text-[#268bd2]" : "text-[#268bd2]"
+              isDarkMode ? "text-solarized-blue" : "text-solarized-blue"
             }`}
           >
             Click for more details

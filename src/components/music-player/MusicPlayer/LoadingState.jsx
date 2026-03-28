@@ -5,7 +5,7 @@ const LoadingState = ({ isDarkMode }) => {
   return (
     <div
       className={`flex flex-col items-center justify-center h-16 space-y-2 ${
-        isDarkMode ? "text-[#839496]" : "text-[#657b83]"
+        isDarkMode ? "text-solarized-base0" : "text-solarized-base00"
       }`}
     >
       <motion.div
@@ -16,21 +16,21 @@ const LoadingState = ({ isDarkMode }) => {
       >
         <motion.div
           className={`w-2 h-2 rounded-full ${
-            isDarkMode ? "bg-[#839496]" : "bg-[#657b83]"
+            isDarkMode ? "bg-solarized-base0" : "bg-solarized-base00"
           }`}
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: 0 }}
         />
         <motion.div
           className={`w-2 h-2 rounded-full ${
-            isDarkMode ? "bg-[#839496]" : "bg-[#657b83]"
+            isDarkMode ? "bg-solarized-base0" : "bg-solarized-base00"
           }`}
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: 0.2 }}
         />
         <motion.div
           className={`w-2 h-2 rounded-full ${
-            isDarkMode ? "bg-[#839496]" : "bg-[#657b83]"
+            isDarkMode ? "bg-solarized-base0" : "bg-solarized-base00"
           }`}
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 0.8, repeat: Infinity, delay: 0.4 }}

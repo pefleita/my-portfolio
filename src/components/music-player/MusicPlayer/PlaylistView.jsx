@@ -31,19 +31,19 @@ const PlaylistView = ({
       exit={{ opacity: 0, y: 20 }}
       className={`absolute bottom-full mb-2 left-0 right-0 max-h-[70vh] overflow-y-auto rounded-lg shadow-lg ${
         isDarkMode
-          ? "bg-[#002b36] text-[#839496] scrollbar-dark"
-          : "bg-[#fdf6e3] text-[#657b83] scrollbar-light"
+          ? "bg-solarized-base03 text-solarized-base0 scrollbar-dark"
+          : "bg-solarized-base3 text-solarized-base00 scrollbar-light"
       }`}
     >
       <div
         className="sticky top-0 flex justify-between items-center p-3 border-b border-opacity-20 backdrop-blur-md z-10
-        ${isDarkMode ? 'border-[#586e75] bg-[#002b36]/90' : 'border-[#93a1a1] bg-[#fdf6e3]/90'}"
+        ${isDarkMode ? 'border-solarized-base01 bg-solarized-base03/90' : 'border-solarized-base1 bg-solarized-base3/90'}"
       >
         <h3 className="text-sm font-medium">Current Playlist</h3>
         <button
           onClick={onClose}
           className={`p-1 rounded-full hover:bg-opacity-20 transition-colors ${
-            isDarkMode ? "hover:bg-[#586e75]" : "hover:bg-[#93a1a1]"
+            isDarkMode ? "hover:bg-solarized-base01" : "hover:bg-solarized-base1"
           }`}
         >
           <svg
@@ -71,10 +71,10 @@ const PlaylistView = ({
             className={`w-full flex items-center p-2 rounded-md text-left transition-colors ${
               index === currentTrackIndex
                 ? isDarkMode
-                  ? "bg-[#073642]"
-                  : "bg-[#eee8d5]"
+                  ? "bg-solarized-base02"
+                  : "bg-solarized-base2"
                 : "hover:bg-opacity-50 " +
-                  (isDarkMode ? "hover:bg-[#073642]" : "hover:bg-[#eee8d5]")
+                  (isDarkMode ? "hover:bg-solarized-base02" : "hover:bg-solarized-base2")
             }`}
           >
             <div className="min-w-[24px] text-xs opacity-50">{index + 1}</div>

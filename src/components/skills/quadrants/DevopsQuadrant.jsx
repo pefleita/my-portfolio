@@ -77,7 +77,7 @@ const SkillItem = ({ skill, isDarkMode, position, index }) => {
 
       <motion.div
         className={`text-[10px] font-medium text-center ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
         }`}
         initial={{ opacity: 0, y: 5 }}
         animate={{ opacity: 1, y: 0 }}

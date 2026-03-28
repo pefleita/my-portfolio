@@ -7,7 +7,7 @@ const ScrollingTitle = ({ title, isDarkMode }) => {
     <div 
       ref={elementRef}
       className={`text-sm md:text-sm font-medium mb-1 text-center md:text-left whitespace-nowrap overflow-hidden ${
-        isDarkMode ? 'text-[#93a1a1]' : 'text-[#586e75]'
+        isDarkMode ? 'text-solarized-base1' : 'text-solarized-base01'
       }`}
     >
       <div

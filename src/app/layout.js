@@ -71,7 +71,7 @@ const themeScript = `
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: noFlashStyle }} />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
@@ -80,11 +80,11 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
         data-new-gr-c-s-check-loaded="14.1157.0"
         data-gr-ext-installed=""
-        className="min-h-screen transition-all duration-300 font-sans"
+        className="min-h-screen font-sans transition-colors duration-300"
       >
         <ThemeProvider>
           <MusicPlayerProvider>
-            <div className="flex flex-col min-h-screen relative bg-[#fdf6e3] dark:bg-[#002b36] transition-colors duration-300">
+            <div className="theme-color-scope flex flex-col min-h-screen relative bg-solarized-base3 dark:bg-solarized-base03 text-solarized-base01 dark:text-solarized-base1 transition-colors duration-300">
               <Navbar />
               <main className="flex-grow transition-colors duration-300">
                 {children}

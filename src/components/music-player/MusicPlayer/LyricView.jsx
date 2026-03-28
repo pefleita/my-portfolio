@@ -146,7 +146,7 @@ const LyricView = ({
           {/* 暗色遮罩增强文字可读性 */}
           <div
             className={`absolute inset-0 z-0 ${
-              isDarkMode ? "bg-[#002b36]/28" : "bg-[#fdf6e3]/28"
+              isDarkMode ? "bg-solarized-base03/28" : "bg-solarized-base3/28"
             }`}
           ></div>
 
@@ -155,8 +155,8 @@ const LyricView = ({
             <div
               className={`sticky top-0 flex flex-wrap justify-between items-center p-3 z-10 backdrop-blur-sm ${
                 isDarkMode
-                  ? "bg-[#002b36]/30 text-[#93a1a1]" // Solarized dark颜色系列
-                  : "bg-[#fdf6e3]/30 text-[#657b83]"
+                  ? "bg-solarized-base03/30 text-solarized-base1" // Solarized dark颜色系列
+                  : "bg-solarized-base3/30 text-solarized-base00"
               }`}
             >
               <div className="flex-1 flex flex-col pr-2 min-w-0">
@@ -166,8 +166,8 @@ const LyricView = ({
                       <h3
                         className={`text-sm md:text-base font-medium truncate ${
                           isDarkMode
-                            ? "text-[#93a1a1] opacity-90"
-                            : "text-black opacity-90" // 光亮模式下改为黑色
+                            ? "text-solarized-base1 opacity-90"
+                            : "text-solarized-base03 opacity-90"
                         }`}
                       >
                         {displayTitle}
@@ -177,8 +177,8 @@ const LyricView = ({
                       <div
                         className={`text-xs md:text-sm truncate ${
                           isDarkMode
-                            ? "text-[#839496] opacity-80"
-                            : "text-black opacity-70" // 光亮模式下改为黑色
+                            ? "text-solarized-base0 opacity-80"
+                            : "text-solarized-base01 opacity-90"
                         }`}
                       >
                         {displayArtist}
@@ -189,8 +189,8 @@ const LyricView = ({
                   <h3
                     className={`text-sm md:text-base font-medium ${
                       isDarkMode
-                        ? "text-[#93a1a1] opacity-80"
-                        : "text-black opacity-80" // 光亮模式下改为黑色
+                        ? "text-solarized-base1 opacity-80"
+                        : "text-solarized-base03 opacity-80"
                     }`}
                   >
                     Now Playing
@@ -202,15 +202,13 @@ const LyricView = ({
                 <div className="flex items-center gap-3">
                   <div
                     className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 bg-transparent ${
-                      isDarkMode
-                        ? "border-[#586e75]/45"
-                        : "border-[#93a1a1]/45"
+                      isDarkMode ? "border-solarized-base01/45" : "border-solarized-base1/45"
                     }`}
                     title="背景封面模糊强度"
                   >
                     <span
                       className={`whitespace-nowrap text-xs font-semibold uppercase tracking-wide ${
-                        isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+                        isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
                       }`}
                     >
                       Blur
@@ -230,7 +228,7 @@ const LyricView = ({
                     />
                     <span
                       className={`min-w-[1.25rem] text-right text-xs font-mono font-semibold tabular-nums ${
-                        isDarkMode ? "text-[#2aa198]" : "text-[#268bd2]"
+                        isDarkMode ? "text-solarized-cyan" : "text-solarized-blue"
                       }`}
                     >
                       {backgroundBlur}
@@ -243,8 +241,8 @@ const LyricView = ({
                   onClick={onClose}
                   className={`p-1 rounded-full hover:bg-opacity-20 transition-colors opacity-80 ${
                     isDarkMode
-                      ? "text-[#93a1a1] hover:bg-[#586e75]"
-                      : "hover:bg-[#93a1a1]" // Solarized dark颜色系列
+                      ? "text-solarized-base1 hover:bg-solarized-base01"
+                      : "hover:bg-solarized-base1" // Solarized dark颜色系列
                   }`}
                   aria-label="Close"
                 >
@@ -259,8 +257,8 @@ const LyricView = ({
                 <div
                   className={`animate-spin w-8 h-8 border-2 rounded-full opacity-70 ${
                     isDarkMode
-                      ? "border-[#586e75]/60 border-t-[#2aa198]/80" // Solarized dark颜色组合
-                      : "border-[#93a1a1]/50 border-t-[#268bd2]/70"
+                      ? "border-solarized-base01/60 border-t-solarized-cyan/80" // Solarized dark颜色组合
+                      : "border-solarized-base1/50 border-t-solarized-blue/70"
                   }`}
                 ></div>
               </div>
@@ -278,7 +276,7 @@ const LyricView = ({
                   <div className="flex items-center justify-center h-full">
                     <p
                       className={`text-sm opacity-70 ${
-                        isDarkMode ? "text-[#93a1a1]" : "text-[#657b83]" // Solarized dark颜色
+                        isDarkMode ? "text-solarized-base1" : "text-solarized-base00" // Solarized dark颜色
                       }`}
                     >
                       No lyrics available
@@ -303,8 +301,8 @@ const LyricView = ({
                           className={`text-center px-4 py-1.5 rounded-full ${
                             index === currentIndex
                               ? isDarkMode
-                                ? "bg-gradient-to-r from-[#268bd2]/40 via-[#268bd2]/25 to-transparent"
-                                : "bg-gradient-to-r from-[#268bd2]/40 via-[#2aa198]/25 to-transparent"
+                                ? "bg-gradient-to-r from-solarized-blue/40 via-solarized-blue/25 to-transparent"
+                                : "bg-gradient-to-r from-solarized-blue/40 via-solarized-cyan/25 to-transparent"
                               : ""
                           }`}
                           style={{
@@ -351,7 +349,7 @@ const LyricView = ({
 
             <div
               className={`absolute bottom-3 left-0 right-0 text-center text-xs md:text-sm opacity-50 ${
-                isDarkMode ? "text-[#93a1a1]" : "text-black" // 光亮模式下改为黑色
+                isDarkMode ? "text-solarized-base1" : "text-solarized-base01"
               }`}
             >
               Click lyrics to seek

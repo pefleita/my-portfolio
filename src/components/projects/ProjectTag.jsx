@@ -7,11 +7,11 @@ const ProjectTag = ({ name, onClick, isSelected }) => {
   
   const buttonStyles = isSelected
     ? isDarkMode
-      ? "text-[#fdf6e3] border-[#268bd2]"
-      : "text-[#002b36] border-[#268bd2]"
+      ? "text-solarized-base3 border-solarized-blue"
+      : "text-solarized-base03 border-solarized-blue"
     : isDarkMode
-      ? "text-[#839496] border-[#586e75] hover:border-[#93a1a1]"
-      : "text-[#586e75] border-[#93a1a1] hover:border-[#002b36]";
+      ? "text-solarized-base0 border-solarized-base01 hover:border-solarized-base1"
+      : "text-solarized-base01 border-solarized-base1 hover:border-solarized-base03";
 
   return (
     <button

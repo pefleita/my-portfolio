@@ -140,12 +140,12 @@ const TabDataContent = ({ activeTab }) => {
                 <div className="flex items-center gap-2 mb-4">
                   <FaCalendarAlt
                     className={`text-sm ${
-                      isDarkMode ? "text-gray-400" : "text-[#93a1a1]"
+                      isDarkMode ? "text-gray-400" : "text-[#586e75]"
                     }`}
                   />
                   <span
                     className={`text-sm ${
-                      isDarkMode ? "text-gray-400" : "text-[#93a1a1]"
+                      isDarkMode ? "text-gray-400" : "text-[#586e75]"
                     }`}
                     aria-label="Study period"
                   >
@@ -546,12 +546,18 @@ const TabDataContent = ({ activeTab }) => {
                                   className={`text-xs ${
                                     isDarkMode
                                       ? "text-gray-400"
-                                      : "text-[#93a1a1]"
+                                      : "text-[#586e75]"
                                   }`}
                                 >
                                   {exp.period}
                                 </span>
-                                <span className="text-gray-400">•</span>
+                                <span
+                                  className={
+                                    isDarkMode ? "text-gray-400" : "text-[#94a3b8]"
+                                  }
+                                >
+                                  •
+                                </span>
                                 <span
                                   className={`text-xs font-medium px-2 py-0.5 rounded
                                   ${
@@ -567,7 +573,7 @@ const TabDataContent = ({ activeTab }) => {
                                 className={`text-xs ${
                                   isDarkMode
                                     ? "text-gray-400"
-                                    : "text-[#93a1a1]"
+                                    : "text-[#586e75]"
                                 }`}
                               >
                                 Supervised by {exp.professor}
@@ -582,7 +588,7 @@ const TabDataContent = ({ activeTab }) => {
                                       className={`flex items-start gap-2 ${
                                         isDarkMode
                                           ? "text-gray-400"
-                                          : "text-[#93a1a1]"
+                                          : "text-[#586e75]"
                                       }`}
                                     >
                                       <span className="text-gray-500 mt-0.5 flex-shrink-0">
@@ -742,7 +748,7 @@ const TabDataContent = ({ activeTab }) => {
                                   ${
                                     isDarkMode
                                       ? "text-gray-400"
-                                      : "text-[#93a1a1]"
+                                      : "text-[#586e75]"
                                   }`}
                                 >
                                   Tools:&nbsp;

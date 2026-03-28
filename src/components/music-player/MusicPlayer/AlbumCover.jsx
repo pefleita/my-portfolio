@@ -80,18 +80,18 @@ const AlbumCover = ({ currentCover, isDarkMode, isPlaying }) => {
         ) : (
           <div
             className={`w-full h-full flex items-center justify-center rounded-full ${
-              isDarkMode ? "bg-[#586e75]" : "bg-[#93a1a1]"
+              isDarkMode ? "bg-solarized-base01" : "bg-solarized-base1"
             }`}
           >
             <div
               className={`w-[60%] h-[60%] rounded-full flex items-center justify-center ${
-                isDarkMode ? "bg-[#073642]" : "bg-[#002b36]"
+                isDarkMode ? "bg-solarized-base02" : "bg-solarized-base03"
               }`}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className={`h-6 w-6 sm:h-7 sm:w-7 md:h-8 md:w-8 ${
-                  isDarkMode ? "text-[#93a1a1]" : "text-[#93a1a1]"
+                  isDarkMode ? "text-solarized-base1" : "text-solarized-base2"
                 }`}
                 fill="none"
                 viewBox="0 0 24 24"
