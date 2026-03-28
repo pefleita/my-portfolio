@@ -6,6 +6,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { parseBlob } from "music-metadata";
 import { SiNeteasecloudmusic } from "react-icons/si";
 import { MdQueueMusic, MdLyrics } from "react-icons/md";
+import { CiMaximize1, CiMinimize1 } from "react-icons/ci";
 import Controls from "./Controls";
 import AlbumCover from "./AlbumCover";
 import ProgressControl from "./ProgressControl";
@@ -18,6 +19,8 @@ import PlaylistView from "./PlaylistView";
 import { useAudioPreload } from "./hooks/useAudioPreload";
 import LyricView from "./LyricView";
 import { useLyricCache } from "./hooks/useLyricCache";
+
+const MUSIC_PLAYER_MINIMIZED_KEY = "portfolioMusicPlayerMinimized";
 
 export function MusicPlayerProvider({ children }) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -36,6 +39,8 @@ export function MusicPlayerProvider({ children }) {
   const [showPlaylist, setShowPlaylist] = useState(false);
   const [showLyrics, setShowLyrics] = useState(false); // 控制歌词显示
   const [preloadedTracks, setPreloadedTracks] = useState(new Set());
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [minimizedHydrated, setMinimizedHydrated] = useState(false);
 
   const audioRef = useRef(null);
   const autoplayUrlRef = useRef("");
@@ -425,6 +430,41 @@ export function MusicPlayerProvider({ children }) {
     setShowLyrics(!showLyrics);
   };
 
+  const applyMinimized = (value) => {
+    setIsMinimized(value);
+    if (value) {
+      setShowPlaylist(false);
+      setShowLyrics(false);
+      setShowSourceSelector(false);
+    }
+  };
+
+  useEffect(() => {
+    try {
+      if (
+        typeof window !== "undefined" &&
+        window.localStorage.getItem(MUSIC_PLAYER_MINIMIZED_KEY) === "1"
+      ) {
+        setIsMinimized(true);
+      }
+    } catch {
+      /* ignore */
+    }
+    setMinimizedHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!minimizedHydrated) return;
+    try {
+      window.localStorage.setItem(
+        MUSIC_PLAYER_MINIMIZED_KEY,
+        isMinimized ? "1" : "0",
+      );
+    } catch {
+      /* ignore */
+    }
+  }, [isMinimized, minimizedHydrated]);
+
   // Handle lyrics seek
   const handleLyricSeek = (time) => {
     if (!audioRef.current) return;
@@ -478,13 +518,26 @@ export function MusicPlayerProvider({ children }) {
 
   const activeTrack = getCurrentTrack();
 
+  const canPlay =
+    isInitialized &&
+    !isLoading &&
+    !error &&
+    playlist &&
+    playlist.length > 0;
+
   return (
     <>
       {children}
       <div className="fixed inset-x-0 bottom-0 flex justify-center items-center pb-1 md:pb-8 z-50 pointer-events-none">
-      <div className="relative w-[75%] md:w-[600px] max-w-[650px]">
+      <div
+        className={`relative ${
+          canPlay && isMinimized
+            ? "w-[92%] max-w-md sm:w-auto"
+            : "w-[75%] md:w-[600px] max-w-[650px]"
+        }`}
+      >
         {/* LyricView component - positioned above the player */}
-        {!isLoading && playlist && playlist.length > 0 && (
+        {!isMinimized && !isLoading && playlist && playlist.length > 0 && (
           <div className="absolute bottom-full left-0 right-0 flex justify-center w-full mb-8 px-2 md:px-0">
             <div style={{ width: "100%", maxWidth: "750px", margin: "0 auto" }}>
               <LyricView
@@ -493,7 +546,7 @@ export function MusicPlayerProvider({ children }) {
                 fallbackTitle={activeTrack?.name}
                 fallbackArtist={activeTrack?.artists?.[0]?.name}
                 currentTime={currentTime}
-                isVisible={showLyrics}
+                isVisible={showLyrics && !isMinimized}
                 onClose={() => setShowLyrics(false)}
                 onSeek={handleLyricSeek}
                 albumCover={currentCover}
@@ -515,16 +568,20 @@ export function MusicPlayerProvider({ children }) {
         <motion.div
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className={`relative pointer-events-auto w-full backdrop-blur-md rounded-lg md:rounded-2xl p-1.5 md:p-4 shadow-lg
+          className={`relative pointer-events-auto w-full backdrop-blur-md rounded-lg md:rounded-2xl shadow-lg border
+                   ${
+                     isMinimized && canPlay
+                       ? "p-2 sm:p-2.5"
+                       : "p-1.5 md:p-4"
+                   }
                    ${
                      isDarkMode
                        ? "bg-[#073642]/80 border-[#586e75]"
                        : "bg-[#eee8d5]/80 border-[#93a1a1]"
-                   }
-                   border`}
+                   }`}
         >
           {/* Add playlist view */}
-          {showPlaylist && !isLoading && playlist && playlist.length > 0 && (
+          {showPlaylist && !isMinimized && !isLoading && playlist && playlist.length > 0 && (
             <PlaylistView
               isDarkMode={isDarkMode}
               playlist={playlist}
@@ -534,9 +591,15 @@ export function MusicPlayerProvider({ children }) {
             />
           )}
 
-          <div className="flex justify-between items-center mb-2">
-            <div className="flex items-center gap-2">
+          {!isMinimized && (
+          <div
+            className={`flex justify-between items-center mb-2 ${
+              canPlay ? "pr-10 sm:pr-11" : ""
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
               <button
+                type="button"
                 onClick={() => setShowSourceSelector(!showSourceSelector)}
                 className={`text-xs px-2 py-1 rounded-md hidden sm:block ${
                   isDarkMode
@@ -562,10 +625,11 @@ export function MusicPlayerProvider({ children }) {
               )}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {/* Lyrics button - Updated for better visibility */}
               {!isLoading && playlist && playlist.length > 0 && (
                 <button
+                  type="button"
                   onClick={toggleLyrics}
                   className={`text-xs px-2 py-1.5 rounded-md flex items-center gap-1 transition-colors ${
                     isDarkMode
@@ -588,6 +652,7 @@ export function MusicPlayerProvider({ children }) {
               {/* Playlist button and track counter combined */}
               {!isLoading && playlist && playlist.length > 0 && (
                 <button
+                  type="button"
                   onClick={() => setShowPlaylist(!showPlaylist)}
                   className={`text-xs px-3 py-1.5 rounded-md flex items-center gap-2 transition-colors ${
                     isDarkMode
@@ -664,6 +729,26 @@ export function MusicPlayerProvider({ children }) {
               </div>
             )}
           </div>
+          )}
+
+          {canPlay && !isMinimized && (
+            <button
+              type="button"
+              onClick={() => applyMinimized(true)}
+              className={`absolute top-2 right-2 z-20 p-1.5 rounded-lg transition-colors
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-[#268bd2] focus-visible:ring-offset-2
+                dark:focus-visible:ring-[#2aa198] dark:focus-visible:ring-offset-[#073642]
+                ${
+                  isDarkMode
+                    ? "text-[#93a1a1] hover:text-[#eee8d5] hover:bg-[#002b36]/90"
+                    : "text-[#586e75] hover:text-[#002b36] hover:bg-[#fdf6e3]/90"
+                }`}
+              aria-label="Minimize music player"
+              title="Minimize player"
+            >
+              <CiMinimize1 className="w-5 h-5 sm:w-[22px] sm:h-[22px]" />
+            </button>
+          )}
 
           {!isInitialized || isLoading ? (
             <LoadingState isDarkMode={isDarkMode} />
@@ -680,36 +765,94 @@ export function MusicPlayerProvider({ children }) {
                 crossOrigin="anonymous"
               />
 
-              <div className="flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-4">
-                <AlbumCover
-                  currentCover={currentCover}
-                  isDarkMode={isDarkMode}
-                  isPlaying={isPlaying}
-                />
+              {isMinimized ? (
+                <div className="flex flex-nowrap items-center gap-2 sm:gap-3">
+                  <button
+                    type="button"
+                    onClick={() => applyMinimized(false)}
+                    className={`shrink-0 p-2 rounded-xl border-2 transition-colors ${
+                      isDarkMode
+                        ? "border-[#586e75] hover:border-[#93a1a1] text-[#93a1a1]"
+                        : "border-[#93a1a1] hover:border-[#586e75] text-[#586e75]"
+                    }`}
+                    aria-label="Expand music player"
+                  >
+                    <CiMaximize1 className="w-5 h-5" />
+                  </button>
+                  {currentCover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={currentCover}
+                      alt=""
+                      width={44}
+                      height={44}
+                      className="w-10 h-10 sm:w-11 sm:h-11 rounded-lg object-cover shrink-0"
+                    />
+                  ) : (
+                    <div
+                      className={`w-10 h-10 sm:w-11 sm:h-11 rounded-lg shrink-0 ${
+                        isDarkMode ? "bg-[#002b36]" : "bg-[#fdf6e3]"
+                      }`}
+                      aria-hidden
+                    />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p
+                      className={`text-xs sm:text-sm font-semibold truncate ${
+                        isDarkMode ? "text-[#eee8d5]" : "text-[#002b36]"
+                      }`}
+                    >
+                      {getCurrentTrack()?.name || "—"}
+                    </p>
+                    <p
+                      className={`text-[10px] sm:text-xs truncate opacity-80 ${
+                        isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
+                      }`}
+                    >
+                      {getCurrentTrack()?.artists?.[0]?.name || "Unknown Artist"}
+                    </p>
+                  </div>
+                  <Controls
+                    compact
+                    isDarkMode={isDarkMode}
+                    isPlaying={isPlaying}
+                    onPlayPrevious={playPrevious}
+                    onTogglePlay={togglePlay}
+                    onPlayNext={playNext}
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-4">
+                  <AlbumCover
+                    currentCover={currentCover}
+                    isDarkMode={isDarkMode}
+                    isPlaying={isPlaying}
+                  />
 
-                <ProgressControl
-                  isDarkMode={isDarkMode}
-                  currentTime={currentTime}
-                  duration={duration}
-                  volume={volume}
-                  title={getCurrentTrack()?.name || "Loading..."}
-                  artist={
-                    getCurrentTrack()?.artists?.[0]?.name || "Unknown Artist"
-                  }
-                  onTimeChange={handleTimeChange}
-                  onVolumeChange={handleVolumeChange}
-                  formatTime={formatTime}
-                  getVolumeIcon={getVolumeIcon}
-                />
+                  <ProgressControl
+                    isDarkMode={isDarkMode}
+                    currentTime={currentTime}
+                    duration={duration}
+                    volume={volume}
+                    title={getCurrentTrack()?.name || "Loading..."}
+                    artist={
+                      getCurrentTrack()?.artists?.[0]?.name || "Unknown Artist"
+                    }
+                    onTimeChange={handleTimeChange}
+                    onVolumeChange={handleVolumeChange}
+                    formatTime={formatTime}
+                    getVolumeIcon={getVolumeIcon}
+                  />
 
-                <Controls
-                  isDarkMode={isDarkMode}
-                  isPlaying={isPlaying}
-                  onPlayPrevious={playPrevious}
-                  onTogglePlay={togglePlay}
-                  onPlayNext={playNext}
-                />
-              </div>
+                  <Controls
+                    isDarkMode={isDarkMode}
+                    isPlaying={isPlaying}
+                    onPlayPrevious={playPrevious}
+                    onTogglePlay={togglePlay}
+                    onPlayNext={playNext}
+                  />
+                </div>
+              )}
             </>
           )}
         </motion.div>

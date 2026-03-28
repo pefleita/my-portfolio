@@ -8,13 +8,21 @@ const Controls = ({
   onPlayPrevious,
   onTogglePlay,
   onPlayNext,
+  compact,
 }) => {
+  const padSm = compact ? "p-1" : "p-1.5 md:p-2";
+  const padPlay = compact ? "p-1.5" : "p-2 md:p-3";
+  const iconSm = compact ? "h-3.5 w-3.5" : "h-3.5 w-3.5 md:h-5 md:w-5";
+  const iconPlay = compact ? "h-4 w-4" : "h-5 w-5 md:h-7 md:w-7";
+  const gap = compact ? "space-x-1" : "space-x-1.5 md:space-x-2";
+
   return (
-    <div className="flex items-center space-x-1.5 md:space-x-2">
+    <div className={`flex items-center shrink-0 ${gap}`}>
       {/* 上一首按钮 */}
       <motion.button
+        type="button"
         onClick={onPlayPrevious}
-        className={`p-1.5 md:p-2 rounded-full border-2 transition-colors duration-300
+        className={`${padSm} rounded-full border-2 transition-colors duration-300
                    ${
                      isDarkMode
                        ? "border-[#586e75] hover:border-[#93a1a1]"
@@ -25,7 +33,7 @@ const Controls = ({
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className={`h-3.5 w-3.5 md:h-5 md:w-5 ${
+          className={`${iconSm} ${
             isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
           }`}
           fill="none"
@@ -43,8 +51,9 @@ const Controls = ({
 
       {/* 播放/暂停按钮 */}
       <motion.button
+        type="button"
         onClick={onTogglePlay}
-        className={`p-2 md:p-3 rounded-full border-2 transition-colors duration-300
+        className={`${padPlay} rounded-full border-2 transition-colors duration-300
                    ${
                      isDarkMode
                        ? "border-[#586e75] hover:border-[#93a1a1] bg-[#586e75]/30"
@@ -55,7 +64,7 @@ const Controls = ({
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className={`h-5 w-5 md:h-7 md:w-7 ${
+          className={`${iconPlay} ${
             isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
           }`}
           fill="none"
@@ -81,8 +90,9 @@ const Controls = ({
 
       {/* 下一首按钮 */}
       <motion.button
+        type="button"
         onClick={onPlayNext}
-        className={`p-1.5 md:p-2 rounded-full border-2 transition-colors duration-300
+        className={`${padSm} rounded-full border-2 transition-colors duration-300
                    ${
                      isDarkMode
                        ? "border-[#586e75] hover:border-[#93a1a1]"
@@ -93,7 +103,7 @@ const Controls = ({
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className={`h-3.5 w-3.5 md:h-5 md:w-5 ${
+          className={`${iconSm} ${
             isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"
           }`}
           fill="none"
