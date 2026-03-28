@@ -598,6 +598,7 @@ export function MusicPlayerProvider({ children }) {
                         ? "bg-[#002b36] text-[#839496]"
                         : "bg-[#fdf6e3] text-[#657b83]"
                     }`}
+                    aria-label="Netease Music"
                   >
                     <div className="flex items-center gap-1">
                       <SiNeteasecloudmusic className="w-3 h-3" />
@@ -655,6 +656,7 @@ export function MusicPlayerProvider({ children }) {
                             ? "bg-[#eee8d5] text-[#586e75]"
                             : "hover:bg-[#eee8d5] text-[#657b83] bg-[#fdf6e3]"
                       }`}
+                      aria-label="Show Playlist"
                     >
                       <div className="flex items-center gap-1.5">
                         <MdQueueMusic className="w-4 h-4" />
@@ -712,6 +714,7 @@ export function MusicPlayerProvider({ children }) {
                                 ? "bg-[#268bd2] hover:bg-[#2aa198] text-[#fdf6e3]"
                                 : "bg-[#268bd2] hover:bg-[#2aa198] text-[#fdf6e3]"
                             }`}
+                            aria-label="Confirm"
                           >
                             Confirm
                           </button>

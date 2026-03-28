@@ -124,6 +124,7 @@ const ProgressControl = ({
                           ? "bg-solarized-base01 accent-solarized-base1"
                           : "bg-solarized-base1 accent-solarized-base01"
                       }`}
+            aria-label="Time Line"
             style={{
               background: isDarkMode
                 ? `linear-gradient(to right, #93a1a1 ${getThumbPosition()}, #586e75 ${getThumbPosition()})`
@@ -149,6 +150,7 @@ const ProgressControl = ({
           className={`p-1 rounded-full hover:bg-opacity-20 transition-colors duration-300 ${
             isDarkMode ? "hover:bg-solarized-base01" : "hover:bg-solarized-base1"
           }`}
+          aria-label="Volume"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -170,6 +172,7 @@ const ProgressControl = ({
           value={volume}
           onChange={onVolumeChange}
           className="w-16 volume-slider"
+          aria-label="Volume Slider"
           style={{
             "--thumb-color": isDarkMode ? "#93a1a1" : "#586e75",
             "--track-color": isDarkMode ? "#586e75" : "#93a1a1",

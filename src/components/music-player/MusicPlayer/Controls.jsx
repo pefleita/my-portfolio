@@ -28,6 +28,7 @@ const Controls = ({
                        ? "border-[#586e75] hover:border-[#93a1a1]"
                        : "border-[#93a1a1] hover:border-[#586e75]"
                    }`}
+        aria-label="Previous"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -59,6 +60,7 @@ const Controls = ({
                        ? "border-[#586e75] hover:border-[#93a1a1] bg-[#586e75]/30"
                        : "border-[#93a1a1] hover:border-[#586e75] bg-[#93a1a1]/30"
                    }`}
+        aria-label="Play"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
       >
@@ -98,6 +100,7 @@ const Controls = ({
                        ? "border-[#586e75] hover:border-[#93a1a1]"
                        : "border-[#93a1a1] hover:border-[#586e75]"
                    }`}
+        aria-label="Next"
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
       >

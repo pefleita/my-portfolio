@@ -86,6 +86,7 @@ const Navbar = () => {
                 ${isDarkMode 
                   ? 'text-solarized-base1 hover:text-solarized-base3' 
                   : 'text-solarized-base01 hover:text-solarized-base03'}`}
+              aria-label="Github Link"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -107,6 +108,7 @@ const Navbar = () => {
                 ${isDarkMode 
                   ? 'text-solarized-base1 hover:text-solarized-base3' 
                   : 'text-solarized-base01 hover:text-solarized-base03'}`}
+              aria-label="Linkedin Link"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -128,6 +130,7 @@ const Navbar = () => {
                 ${isDarkMode 
                   ? 'text-solarized-base1 hover:text-solarized-base3' 
                   : 'text-solarized-base01 hover:text-solarized-base03'}`}
+              aria-label="Instagram Link"
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
