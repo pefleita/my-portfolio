@@ -59,7 +59,7 @@ const EmailSection = () => {
       {/* 上方文本描述 */}
       <div className="w-full max-w-lg text-center">
         <p className={`text-sm sm:text-base mb-8 px-4 sm:px-0 transition-colors duration-300
-                    ${isDarkMode ? 'text-[#839496]' : 'text-[#586e75]'}`}>
+                    ${isDarkMode ? 'text-solarized-base0' : 'text-solarized-base01'}`}>
           I&apos;m currently looking for new opportunities. Whether you have a
           question or just want to say hi, I&apos;ll try my best to get back to
           you! 😊
@@ -79,7 +79,7 @@ const EmailSection = () => {
               <label
                 htmlFor="email"
                 className={`block mb-1.5 sm:mb-2 text-sm font-medium transition-colors duration-300
-                         ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#002b36]'}`}
+                         ${isDarkMode ? 'text-solarized-base1' : 'text-solarized-base03'}`}
               >
                 Your Email
               </label>
@@ -91,8 +91,8 @@ const EmailSection = () => {
                 placeholder="you@example.com"
                 className={`w-full p-2 sm:p-2.5 rounded-lg border transition-colors duration-300
                          ${isDarkMode 
-                           ? 'bg-[#073642] text-[#93a1a1] border-[#586e75] placeholder-[#657b83]' 
-                           : 'bg-[#eee8d5] text-[#002b36] border-[#93a1a1] placeholder-[#93a1a1]'}`}
+                           ? 'bg-solarized-base02 text-solarized-base1 border-solarized-base01 placeholder-solarized-base00' 
+                           : 'bg-solarized-base2 text-solarized-base03 border-solarized-base1 placeholder-solarized-base1'}`}
               />
             </div>
 
@@ -101,7 +101,7 @@ const EmailSection = () => {
               <label
                 htmlFor="name"
                 className={`block mb-1.5 sm:mb-2 text-sm font-medium transition-colors duration-300
-                         ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#002b36]'}`}
+                         ${isDarkMode ? 'text-solarized-base1' : 'text-solarized-base03'}`}
               >
                 Your Name
               </label>
@@ -113,8 +113,8 @@ const EmailSection = () => {
                 required
                 className={`w-full p-2 sm:p-2.5 rounded-lg border transition-colors duration-300
                          ${isDarkMode 
-                           ? 'bg-[#073642] text-[#93a1a1] border-[#586e75] placeholder-[#657b83]' 
-                           : 'bg-[#eee8d5] text-[#002b36] border-[#93a1a1] placeholder-[#93a1a1]'}`}
+                           ? 'bg-solarized-base02 text-solarized-base1 border-solarized-base01 placeholder-solarized-base00' 
+                           : 'bg-solarized-base2 text-solarized-base03 border-solarized-base1 placeholder-solarized-base1'}`}
               />
             </div>
 
@@ -123,7 +123,7 @@ const EmailSection = () => {
               <label
                 htmlFor="subject"
                 className={`block mb-1.5 sm:mb-2 text-sm font-medium transition-colors duration-300
-                         ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#002b36]'}`}
+                         ${isDarkMode ? 'text-solarized-base1' : 'text-solarized-base03'}`}
               >
                 Subject
               </label>
@@ -135,8 +135,8 @@ const EmailSection = () => {
                 required
                 className={`w-full p-2 sm:p-2.5 rounded-lg border transition-colors duration-300
                          ${isDarkMode 
-                           ? 'bg-[#073642] text-[#93a1a1] border-[#586e75] placeholder-[#657b83]' 
-                           : 'bg-[#eee8d5] text-[#002b36] border-[#93a1a1] placeholder-[#93a1a1]'}`}
+                           ? 'bg-solarized-base02 text-solarized-base1 border-solarized-base01 placeholder-solarized-base00' 
+                           : 'bg-solarized-base2 text-solarized-base03 border-solarized-base1 placeholder-solarized-base1'}`}
               />
             </div>
 
@@ -145,7 +145,7 @@ const EmailSection = () => {
               <label
                 htmlFor="message"
                 className={`block mb-1.5 sm:mb-2 text-sm font-medium transition-colors duration-300
-                         ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#002b36]'}`}
+                         ${isDarkMode ? 'text-solarized-base1' : 'text-solarized-base03'}`}
               >
                 Message
               </label>
@@ -157,8 +157,8 @@ const EmailSection = () => {
                 placeholder="Let's talk about..."
                 className={`w-full p-2 sm:p-2.5 rounded-lg border transition-colors duration-300 resize-none
                          ${isDarkMode 
-                           ? 'bg-[#073642] text-[#93a1a1] border-[#586e75] placeholder-[#657b83]' 
-                           : 'bg-[#eee8d5] text-[#002b36] border-[#93a1a1] placeholder-[#93a1a1]'}`}
+                           ? 'bg-solarized-base02 text-solarized-base1 border-solarized-base01 placeholder-solarized-base00' 
+                           : 'bg-solarized-base2 text-solarized-base03 border-solarized-base1 placeholder-solarized-base1'}`}
               ></textarea>
             </div>
 
@@ -194,9 +194,9 @@ const EmailSection = () => {
               className={`w-full font-medium py-2 sm:py-2.5 px-4 sm:px-5 rounded-lg text-sm sm:text-base transition-colors
                        ${isVerified
                          ? isDarkMode
-                           ? 'bg-[#268bd2] text-[#fdf6e3] hover:bg-[#2aa198]'
-                           : 'bg-[#268bd2] text-[#fdf6e3] hover:bg-[#2aa198]'
-                         : 'bg-gray-500 cursor-not-allowed text-[#fdf6e3]'}`}
+                           ? 'bg-solarized-blue text-solarized-base3 hover:bg-solarized-cyan'
+                           : 'bg-solarized-blue text-solarized-base3 hover:bg-solarized-cyan'
+                         : 'bg-gray-500 cursor-not-allowed text-solarized-base3'}`}
             >
               Send Message
             </button>

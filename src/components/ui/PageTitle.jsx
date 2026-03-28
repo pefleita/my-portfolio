@@ -12,7 +12,7 @@ const PageTitle = ({ title, compact }) => {
     <div className="container mx-auto px-4">
       <h2
         className={`text-center font-bold transition-colors duration-300 ${spacing} ${
-          isDarkMode ? "text-[#93a1a1]" : "text-[#002b36]"
+          isDarkMode ? "text-solarized-base1" : "text-solarized-base03"
         }`}
       >
         {title}

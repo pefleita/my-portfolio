@@ -28,7 +28,7 @@ const ProjectsSection = () => {
   return (
     <section id="projects" className="flex flex-col items-center">
       <div className={`flex flex-wrap justify-center items-center gap-2 sm:gap-3 py-6 sm:py-8 transition-colors duration-300
-                    ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#002b36]'}`}>
+                    ${isDarkMode ? 'text-solarized-base1' : 'text-solarized-base03'}`}>
         <ProjectTag
           onClick={handleTagChange}
           name="All"

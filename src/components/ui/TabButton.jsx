@@ -15,18 +15,18 @@ const TabButton = ({ children, selectTab, active }) => {
                  ${
                    active
                      ? isDarkMode
-                       ? "bg-gradient-to-r from-[#58a6ff] to-[#3178c6] text-white shadow-lg"
-                       : "bg-gradient-to-r from-[#2075c7] to-[#1d4ed8] text-white shadow-md"
+                       ? "bg-gradient-to-r from-solarized-accentGh to-[#3178c6] text-white shadow-lg"
+                       : "bg-gradient-to-r from-solarized-blueUi to-[#1d4ed8] text-white shadow-md"
                      : isDarkMode
-                     ? "text-[#93a1a1] hover:text-white hover:bg-[#586e75]/20"
-                     : "text-[#586e75] hover:text-[#2075c7] hover:bg-[#93a1a1]/10"
+                     ? "text-solarized-base1 hover:text-white hover:bg-solarized-base01/20"
+                     : "text-solarized-base01 hover:text-solarized-blueUi hover:bg-solarized-base1/10"
                  }
                  ${active ? "transform-none" : "hover:-translate-y-0.5"}
                  focus:outline-none focus:ring-2 
                  ${
                    isDarkMode
-                     ? "focus:ring-[#58a6ff]/50"
-                     : "focus:ring-[#2075c7]/50"
+                     ? "focus:ring-solarized-accentGh/50"
+                     : "focus:ring-solarized-blueUi/50"
                  }`}
       whileHover={{ scale: active ? 1 : 1.02 }}
       whileTap={{ scale: 0.98 }}

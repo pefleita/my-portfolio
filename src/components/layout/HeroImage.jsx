@@ -9,13 +9,13 @@ const HeroImage = () => {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
       className="col-span-12 sm:col-span-6 lg:col-span-5 place-self-center mt-8 sm:mt-0"
     >
       <div className={`rounded-full w-[200px] h-[200px] sm:w-[250px] sm:h-[250px] lg:w-[400px] lg:h-[400px] relative
-                      ${isDarkMode ? 'bg-[#073642]' : 'bg-[#eee8d5]'}`}>
+                      ${isDarkMode ? 'bg-solarized-base02' : 'bg-solarized-base2'}`}>
         <Image
           src="/images/usagi-image.webp"
           alt="usagi image"

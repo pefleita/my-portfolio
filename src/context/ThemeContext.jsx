@@ -125,10 +125,10 @@ export function ThemeProvider({ children }) {
         }
       }
 
-      // 移除过渡类，确保只在主题切换时有过渡效果
+      // 移除过渡类（略长于 globals 里 theme 过渡时长）
       setTimeout(() => {
         root.classList.remove("theme-transition");
-      }, 1000);
+      }, 550);
     } catch (error) {
       log(`Error updating DOM: ${error}`);
     }

@@ -11,8 +11,8 @@ const ThemeSwitch = () => {
       onChange={toggleTheme}
       className={`${
         isDarkMode 
-          ? 'bg-[#073642] border-[#586e75]' 
-          : 'bg-[#eee8d5] border-[#93a1a1]'
+          ? 'bg-solarized-base02 border-solarized-base01' 
+          : 'bg-solarized-base2 border-solarized-base1'
       } relative inline-flex h-8 w-24 items-center rounded-full transition-colors duration-300 focus:outline-none border-2`}
     >
       <span className="sr-only">Toggle theme</span>
@@ -20,8 +20,8 @@ const ThemeSwitch = () => {
       <span
         className={`absolute text-xs font-medium transition-all duration-300 ${
           isDarkMode 
-            ? 'text-[#93a1a1] right-3' 
-            : 'text-[#586e75] left-3'
+            ? 'text-solarized-base1 right-3' 
+            : 'text-solarized-base01 left-3'
         }`}
       >
         {isDarkMode ? 'Dark' : 'Light'}

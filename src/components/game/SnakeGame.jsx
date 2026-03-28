@@ -158,7 +158,7 @@ export default function SnakeGame() {
         Snake
       </h2>
       <p
-        className={`text-xs text-center mb-4 ${isDark ? "text-[#657b83]" : "text-[#93a1a1]"}`}
+        className={`text-xs text-center mb-4 ${isDark ? "text-[#657b83]" : "text-[#586e75]"}`}
       >
         Arrow keys to steer · Start locks focus to the page
       </p>

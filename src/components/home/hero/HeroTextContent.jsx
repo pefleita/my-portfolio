@@ -3,30 +3,57 @@ import React, { useState } from "react";
 import { TypeAnimation } from "react-type-animation";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { useTheme } from "@/context/ThemeContext";
+
+/** 与 html.dark 同步；勿用 ThemeContext 的 isDarkMode 上色（mounted 前恒为 false，会与脚本预设的 dark 冲突） */
+const helloGradientLight = {
+  backgroundImage:
+    "linear-gradient(90deg, #00212b 0%, #0f5494 42%, #7a5200 100%)",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+};
+
+const helloGradientDark = {
+  backgroundImage:
+    "linear-gradient(90deg, #eee8d5 0%, #79c0ff 38%, #2aa198 100%)",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  color: "transparent",
+};
 
 const HeroTextContent = () => {
-  const { isDarkMode } = useTheme();
   const [showTooltip, setShowTooltip] = useState(false);
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.5 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.5 }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.25, 0.46, 0.45, 0.94] }}
       className="w-full col-span-12 sm:col-span-6 lg:col-span-7 text-center sm:text-left"
     >
-      <h1
-        className={`mb-4 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight ${
-          isDarkMode ? "text-white" : "text-[#002b36]"
-        }`}
-      >
-        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary-500 via-primary-400 to-secondary-500">
-          Hello, I&apos;m{" "}
+      <h1 className="mb-4 text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-solarized-base03 dark:text-solarized-base3">
+        <span className="sr-only">Hello, I&apos;m </span>
+        <span
+          className="relative inline-block min-h-[1.1em] align-bottom"
+          aria-hidden="true"
+        >
+          <span className="invisible whitespace-pre">Hello, I&apos;m </span>
+          <span
+            className="absolute left-0 top-0 whitespace-pre opacity-100 transition-opacity duration-300 ease-out dark:opacity-0"
+            style={helloGradientLight}
+          >
+            Hello, I&apos;m{" "}
+          </span>
+          <span
+            className="absolute left-0 top-0 whitespace-pre opacity-0 transition-opacity duration-300 ease-out dark:opacity-100"
+            style={helloGradientDark}
+          >
+            Hello, I&apos;m{" "}
+          </span>
         </span>
         <br className="hidden sm:block" />
         <TypeAnimation
-          className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl"
+          className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-solarized-base03 dark:text-solarized-base3"
           sequence={[
             "Rick",
             1000,
@@ -42,11 +69,7 @@ const HeroTextContent = () => {
           repeat={Infinity}
         />
       </h1>
-      <p
-        className={`text-sm sm:text-base lg:text-lg mb-6 max-w-[600px] mx-auto sm:mx-0 ${
-          isDarkMode ? "text-[#ADB7BE]" : "text-[#586e75]"
-        }`}
-      >
+      <p className="text-sm sm:text-base lg:text-lg mb-6 max-w-[600px] mx-auto sm:mx-0 text-solarized-base00 dark:text-solarized-base1">
         Welcome to see my Portfolio
       </p>
       <div className="flex flex-col items-center sm:items-start">
@@ -54,9 +77,7 @@ const HeroTextContent = () => {
           href="https://drive.google.com/file/d/1M9ZOixqmEizBYVbsR6rsMwETaKILRIX1/view?usp=sharing"
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-2 px-6 py-3 rounded-full text-base sm:text-lg font-semibold
-                     bg-gradient-to-r from-primary-500 to-secondary-500 hover:from-primary-600 hover:to-secondary-600
-                     text-white transition-all duration-300 mt-3`}
+          className="inline-flex items-center gap-2 px-6 py-3 mt-3 rounded-full text-base sm:text-lg font-semibold text-solarized-base3 shadow-md hover:shadow-lg transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-solarized-blue focus-visible:ring-offset-2 [background-size:100%_100%] border border-black/15 bg-[linear-gradient(90deg,#1d4ed8_0%,#c2410c_100%)] hover:bg-[linear-gradient(90deg,#1e3a8a_0%,#9a3412_100%)] focus-visible:ring-offset-solarized-base3 dark:border-white/20 dark:bg-[linear-gradient(90deg,#268bd2_0%,#cb4b16_100%)] dark:hover:bg-[linear-gradient(90deg,#2075c7_0%,#b85c0c_100%)] dark:focus-visible:ring-offset-solarized-base03"
         >
           Resume
           <svg
@@ -80,18 +101,14 @@ const HeroTextContent = () => {
           onMouseEnter={() => setShowTooltip(true)}
           onMouseLeave={() => setShowTooltip(false)}
         >
-          <span
-            className={`text-xs font-medium ${
-              isDarkMode ? "text-[#79c0ff]" : "text-[#2075c7]"
-            }`}
-          >
+          <span className="text-xs font-medium text-solarized-blueUi dark:text-solarized-base1">
             <span className="animate-pulse">✨</span>
             The 3D model is{" "}
             <Link
               href="https://chiikawa.fandom.com/wiki/Usagi"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold hover:underline"
+              className="font-bold hover:underline text-solarized-base03 hover:text-solarized-blue dark:text-solarized-base3 dark:hover:text-solarized-cyan"
             >
               Usagi
             </Link>
@@ -101,11 +118,7 @@ const HeroTextContent = () => {
           <div
             className={`absolute top-full mt-2 left-0 z-10 transition-opacity duration-300 rounded-md py-1.5 px-3 text-xs max-w-[250px] ${
               showTooltip ? "opacity-100" : "opacity-0 pointer-events-none"
-            } ${
-              isDarkMode
-                ? "bg-[#161b22] text-[#8b949e] border border-[#30363d]"
-                : "bg-[#eee8d5] text-[#657b83] border border-[#d0d7de]"
-            }`}
+            } bg-solarized-base2 text-solarized-base01 border border-solarized-borderLight dark:bg-solarized-base02 dark:text-solarized-ghMuted dark:border-solarized-ghBorder`}
           >
             My favorite character and personal avatar from Chiikawa series.
             &quot;Usagi&quot; means rabbit in Japanese

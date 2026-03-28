@@ -15,11 +15,11 @@ const NavLink = ({ href, title }) => {
                  ${
                    isActive
                      ? isDarkMode
-                       ? "text-[#93a1a1]"
-                       : "text-[#002b36]"
+                       ? "text-solarized-base1"
+                       : "text-solarized-base03"
                      : isDarkMode
-                       ? "text-[#839496] hover:text-[#93a1a1]"
-                       : "text-[#586e75] hover:text-[#002b36]"
+                       ? "text-solarized-base0 hover:text-solarized-base1"
+                       : "text-solarized-base01 hover:text-solarized-base03"
                  }`}
     >
       {title}

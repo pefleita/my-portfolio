@@ -54,15 +54,15 @@ const Navbar = () => {
       ref={navRef}
       className={`fixed top-0 left-0 right-0 z-50 border-b backdrop-blur-md transition-colors duration-300
                 ${isDarkMode 
-                  ? 'border-t-[#586e75] bg-[#00212b] text-[#93a1a1]' 
-                  : 'border-t-[#93a1a1] bg-[#eee8d5] text-[#586e75]'}`}
+                  ? 'border-t-solarized-base01 bg-solarized-base03Deep text-solarized-base1' 
+                  : 'border-t-solarized-base1 bg-solarized-base2 text-solarized-base01'}`}
     >
       <div className="container mx-auto flex flex-wrap items-center justify-between px-3 py-0.5 md:py-1">
         {/* Logo */}
         <Link
           href={"/"}
           className={`text-xl md:text-4xl font-semibold transition-colors duration-300
-                     ${isDarkMode ? 'text-[#93a1a1]' : 'text-[#586e75]'}`}
+                     ${isDarkMode ? 'text-solarized-base1' : 'text-solarized-base01'}`}
         >
           <Logo />
         </Link>
@@ -84,8 +84,8 @@ const Navbar = () => {
               rel="noopener noreferrer"
               className={`transition-colors duration-300
                 ${isDarkMode 
-                  ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                  : 'text-[#586e75] hover:text-[#002b36]'}`}
+                  ? 'text-solarized-base1 hover:text-solarized-base3' 
+                  : 'text-solarized-base01 hover:text-solarized-base03'}`}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -105,8 +105,8 @@ const Navbar = () => {
               rel="noopener noreferrer"
               className={`transition-colors duration-300
                 ${isDarkMode 
-                  ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                  : 'text-[#586e75] hover:text-[#002b36]'}`}
+                  ? 'text-solarized-base1 hover:text-solarized-base3' 
+                  : 'text-solarized-base01 hover:text-solarized-base03'}`}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -126,8 +126,8 @@ const Navbar = () => {
               rel="noopener noreferrer"
               className={`transition-colors duration-300
                 ${isDarkMode 
-                  ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                  : 'text-[#586e75] hover:text-[#002b36]'}`}
+                  ? 'text-solarized-base1 hover:text-solarized-base3' 
+                  : 'text-solarized-base01 hover:text-solarized-base03'}`}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
             >
@@ -147,8 +147,8 @@ const Navbar = () => {
             onClick={toggleTheme}
             className={`flex items-center gap-2 px-3 py-1.5 rounded-full border-2
               ${isDarkMode 
-                ? 'bg-[#00212b] border-[#586e75] text-[#93a1a1]' 
-                : 'bg-[#eee8d5] border-[#93a1a1] text-[#586e75]'}`}
+                ? 'bg-solarized-base03Deep border-solarized-base01 text-solarized-base1' 
+                : 'bg-solarized-base2 border-solarized-base1 text-solarized-base01'}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -187,8 +187,8 @@ const Navbar = () => {
             onClick={() => setNavbarOpen(!navbarOpen)}
             className={`p-2 rounded-lg border-2 transition-colors duration-300
                       ${isDarkMode 
-                        ? 'border-[#586e75] text-[#93a1a1] hover:border-[#93a1a1]' 
-                        : 'border-[#93a1a1] text-[#586e75] hover:border-[#586e75]'}`}
+                        ? 'border-solarized-base01 text-solarized-base1 hover:border-solarized-base1' 
+                        : 'border-solarized-base1 text-solarized-base01 hover:border-solarized-base01'}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
@@ -208,7 +208,7 @@ const Navbar = () => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -20 }}
           className={`md:hidden ${
-            isDarkMode ? 'bg-[#00212b]/95' : 'bg-[#eee8d5]/95'
+            isDarkMode ? 'bg-solarized-base03Deep/95' : 'bg-solarized-base2/95'
           }`}
         >
           <div className="flex flex-col items-center py-2">
@@ -219,16 +219,16 @@ const Navbar = () => {
                   key={index} 
                   className={`text-center py-1.5 hover:bg-opacity-10 hover:bg-white w-full
                     ${isDarkMode 
-                      ? 'hover:text-[#fdf6e3]' 
-                      : 'hover:text-[#002b36]'}`}
+                      ? 'hover:text-solarized-base3' 
+                      : 'hover:text-solarized-base03'}`}
                   onClick={() => setNavbarOpen(false)}
                 >
                   <Link 
                     href={link.path}
                     className={`block text-base font-medium transition-colors duration-300
                       ${isDarkMode 
-                        ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                        : 'text-[#586e75] hover:text-[#002b36]'}`}
+                        ? 'text-solarized-base1 hover:text-solarized-base3' 
+                        : 'text-solarized-base01 hover:text-solarized-base03'}`}
                   >
                     {link.title}
                   </Link>
@@ -237,7 +237,7 @@ const Navbar = () => {
             </div>
 
             {/* 分隔线 */}
-            <div className={`w-full h-[1px] my-1 ${isDarkMode ? 'bg-[#586e75]' : 'bg-[#93a1a1]'} opacity-30`}></div>
+            <div className={`w-full h-[1px] my-1 ${isDarkMode ? 'bg-solarized-base01' : 'bg-solarized-base1'} opacity-30`}></div>
 
             {/* 社交媒体链接和主题切换 */}
             <div className="flex items-center justify-center gap-8 py-1.5 px-4">
@@ -245,8 +245,8 @@ const Navbar = () => {
                 onClick={toggleTheme}
                 className={`transition-colors duration-300
                   ${isDarkMode 
-                    ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                    : 'text-[#586e75] hover:text-[#002b36]'}`}
+                    ? 'text-solarized-base1 hover:text-solarized-base3' 
+                    : 'text-solarized-base01 hover:text-solarized-base03'}`}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -281,8 +281,8 @@ const Navbar = () => {
                 rel="noopener noreferrer"
                 className={`transition-colors duration-300
                   ${isDarkMode 
-                    ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                    : 'text-[#586e75] hover:text-[#002b36]'}`}
+                    ? 'text-solarized-base1 hover:text-solarized-base3' 
+                    : 'text-solarized-base01 hover:text-solarized-base03'}`}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -302,8 +302,8 @@ const Navbar = () => {
                 rel="noopener noreferrer"
                 className={`transition-colors duration-300
                   ${isDarkMode 
-                    ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                    : 'text-[#586e75] hover:text-[#002b36]'}`}
+                    ? 'text-solarized-base1 hover:text-solarized-base3' 
+                    : 'text-solarized-base01 hover:text-solarized-base03'}`}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
               >
@@ -323,8 +323,8 @@ const Navbar = () => {
                 rel="noopener noreferrer"
                 className={`transition-colors duration-300
                   ${isDarkMode 
-                    ? 'text-[#93a1a1] hover:text-[#fdf6e3]' 
-                    : 'text-[#586e75] hover:text-[#002b36]'}`}
+                    ? 'text-solarized-base1 hover:text-solarized-base3' 
+                    : 'text-solarized-base01 hover:text-solarized-base03'}`}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
               >

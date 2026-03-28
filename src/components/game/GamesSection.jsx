@@ -24,7 +24,7 @@ export default function GamesSection() {
     >
       <p
         className={`text-center text-sm max-w-2xl mb-6 leading-relaxed transition-colors duration-300
-          ${isDarkMode ? "text-[#93a1a1]" : "text-[#586e75]"}`}
+          ${isDarkMode ? "text-solarized-base1" : "text-solarized-base01"}`}
       ></p>
       <ul
         ref={ref}

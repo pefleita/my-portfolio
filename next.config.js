@@ -102,7 +102,6 @@ const nextConfig = {
     ];
   },
   poweredByHeader: false,
-  cacheMaxMemorySize: 50,
 };
 
 module.exports = withBundleAnalyzer(nextConfig);
